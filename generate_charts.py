@@ -26,7 +26,16 @@ def generate_scatterplot(df, series_codes):
         'Country Code': country_codes['countries'].values()
     }).melt(id_vars=id_cols, var_name="Year", value_name="Value")
 
-    return filtered_data
+    # Ensure values are numeric
+    filtered_data["Value"] = pd.to_numeric(filtered_data["Value"], errors="coerce")
+
+    result = filtered_data.pivot_table(
+        index=["Country Name", "Country Code", "Year"],
+        columns="Series Name",
+        values="Value"
+    ).reset_index()
+
+    return result
 
 
 def generate_population_pyramid(df, country_code):
@@ -90,5 +99,8 @@ with pd.option_context('display.max_rows', None, 'display.max_columns', None):
         code = country_codes['countries'][country]
         generate_population_pyramid(wdi_data, code).to_csv(f'data/charts/pyramids/{code}.csv')
 
-    df = generate_scatterplot(wdi_data, [series_codes['Birth rate']])
-    df.to_csv('data/charts/test.csv')
+    df = generate_scatterplot(wdi_data, [series_codes['Birth rate'], series_codes['Death rate']])
+    df.to_csv('data/charts/scatterplots/births-deaths.csv')
+
+    df = generate_scatterplot(wdi_data, [series_codes['GDP per capita'], series_codes['Fertility rate']])
+    df.to_csv('data/charts/scatterplots/fertility-income.csv')
