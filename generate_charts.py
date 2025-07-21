@@ -12,22 +12,28 @@ def filter_dataframe(df, filters):
 wdi_data = pd.read_csv('data/wdi_data/wdi_data.csv')
 
 with open('data/wdi_data/series_codes.json', 'r', encoding='utf-8') as jsonFile:
-    codes = json.load(jsonFile)
+    series_codes = json.load(jsonFile)
+
+with open('data/wdi_data/country_codes.json', 'r', encoding='utf-8') as jsonFile:
+    country_codes = json.load(jsonFile)
 
 
-# filtered_data = filter_dataframe(wdi_data, {
-#     'Series Code': [codes['Birth rate'], codes['Death rate']],
-#     'Country Code': ['AFG'],
-# })
+def generate_scatterplot(df, series_codes):
+    id_cols = ["Country Name", "Country Code", "Series Name", "Series Code"]
 
-# with pandas.option_context('display.max_rows', None, 'display.max_columns', None):
-#     print(filtered_data)
+    filtered_data = filter_dataframe(df, {
+        'Series Code': series_codes, 
+        'Country Code': country_codes['countries'].values()
+    }).melt(id_vars=id_cols, var_name="Year", value_name="Value")
 
-def generate_scatterplot():
-    pass
+    return filtered_data
+
 
 def generate_population_pyramid(df, country_code):
-    
+    """
+    Generates a population pyramid dataset for the given country.
+    """
+
     def cross_multiply_dataframes(total_df, percent_df):
         id_cols = ["Country Name", "Country Code", "Series Name", "Series Code"]
 
@@ -56,21 +62,21 @@ def generate_population_pyramid(df, country_code):
     return pd.concat([
         cross_multiply_dataframes(
             filter_dataframe(df, {
-                'Series Code': [codes['Female population']],
+                'Series Code': [series_codes['Female population']],
                 'Country Code': [country_code],
             }),
             filter_dataframe(df, {
-                'Series Code': codes['Female population, percent half-decades'],
+                'Series Code': series_codes['Female population, percent half-decades'],
                 'Country Code': [country_code],
             }),
         ),
         cross_multiply_dataframes(
             filter_dataframe(df, {
-                'Series Code': [codes['Male population']],
+                'Series Code': [series_codes['Male population']],
                 'Country Code': [country_code],
             }),
             filter_dataframe(df, {
-                'Series Code': codes['Male population, percent half-decades'],
+                'Series Code': series_codes['Male population, percent half-decades'],
                 'Country Code': [country_code],
             }),
         )
@@ -79,9 +85,10 @@ def generate_population_pyramid(df, country_code):
 
 with pd.option_context('display.max_rows', None, 'display.max_columns', None):
     
-    df = generate_population_pyramid(wdi_data, 'AFG')
-    df.to_csv('data/charts/pyramids/AFG.csv')
+    population_pyramids = ['Afghanistan', 'United States', 'Russia', 'China', 'India', 'Nigeria']
+    for country in population_pyramids:
+        code = country_codes['countries'][country]
+        generate_population_pyramid(wdi_data, code).to_csv(f'data/charts/pyramids/{code}.csv')
 
-    # df_pivoted = pd.melt(df, id_vars=["Series Code"], var_name="Year", value_name="Value")
-    
-    # print(codes['Male population, percent half-decades'])
+    df = generate_scatterplot(wdi_data, [series_codes['Birth rate']])
+    df.to_csv('data/charts/test.csv')
