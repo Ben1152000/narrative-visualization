@@ -1,0 +1,267 @@
+Code,Type,Continent,Region,Name
+AGO,Country,Africa,Central Africa,Angola
+CMR,Country,Africa,Central Africa,Cameroon
+CAF,Country,Africa,Central Africa,Central African Republic
+TCD,Country,Africa,Central Africa,Chad
+COD,Country,Africa,Central Africa,Dem. Rep. of the Congo
+COG,Country,Africa,Central Africa,Rep. of the Congo
+GNQ,Country,Africa,Central Africa,Equatorial Guinea
+GAB,Country,Africa,Central Africa,Gabon
+STP,Country,Africa,Central Africa,Sao Tome and Principe
+BDI,Country,Africa,East Africa,Burundi
+COM,Country,Africa,East Africa,Comoros
+DJI,Country,Africa,East Africa,Djibouti
+ERI,Country,Africa,East Africa,Eritrea
+ETH,Country,Africa,East Africa,Ethiopia
+KEN,Country,Africa,East Africa,Kenya
+MDG,Country,Africa,East Africa,Madagascar
+MWI,Country,Africa,East Africa,Malawi
+MUS,Country,Africa,East Africa,Mauritius
+MOZ,Country,Africa,East Africa,Mozambique
+RWA,Country,Africa,East Africa,Rwanda
+SYC,Country,Africa,East Africa,Seychelles
+SOM,Country,Africa,East Africa,Somalia
+SSD,Country,Africa,East Africa,South Sudan
+SDN,Country,Africa,East Africa,Sudan
+TZA,Country,Africa,East Africa,Tanzania
+UGA,Country,Africa,East Africa,Uganda
+ZMB,Country,Africa,East Africa,Zambia
+ZWE,Country,Africa,East Africa,Zimbabwe
+BWA,Country,Africa,Southern Africa,Botswana
+SWZ,Country,Africa,Southern Africa,Eswatini
+LSO,Country,Africa,Southern Africa,Lesotho
+NAM,Country,Africa,Southern Africa,Namibia
+ZAF,Country,Africa,Southern Africa,South Africa
+BEN,Country,Africa,West Africa,Benin
+BFA,Country,Africa,West Africa,Burkina Faso
+CPV,Country,Africa,West Africa,Cabo Verde
+CIV,Country,Africa,West Africa,Cote d'Ivoire
+GHA,Country,Africa,West Africa,Ghana
+GIN,Country,Africa,West Africa,Guinea
+GNB,Country,Africa,West Africa,Guinea-Bissau
+LBR,Country,Africa,West Africa,Liberia
+MLI,Country,Africa,West Africa,Mali
+MRT,Country,Africa,West Africa,Mauritania
+NER,Country,Africa,West Africa,Niger
+NGA,Country,Africa,West Africa,Nigeria
+SEN,Country,Africa,West Africa,Senegal
+SLE,Country,Africa,West Africa,Sierra Leone
+GMB,Country,Africa,West Africa,The Gambia
+TGO,Country,Africa,West Africa,Togo
+ATG,Country,America,Caribbean,Antigua and Barbuda
+ABW,Country,America,Caribbean,Aruba
+BHS,Country,America,Caribbean,Bahamas
+BRB,Country,America,Caribbean,Barbados
+BMU,Country,America,Caribbean,Bermuda
+VGB,Country,America,Caribbean,British Virgin Islands
+CYM,Country,America,Caribbean,Cayman Islands
+CUB,Country,America,Caribbean,Cuba
+CUW,Country,America,Caribbean,Curacao
+DMA,Country,America,Caribbean,Dominica
+DOM,Country,America,Caribbean,Dominican Republic
+GRD,Country,America,Caribbean,Grenada
+HTI,Country,America,Caribbean,Haiti
+JAM,Country,America,Caribbean,Jamaica
+PRI,Country,America,Caribbean,Puerto Rico
+SXM,Country,America,Caribbean,Sint Maarten
+KNA,Country,America,Caribbean,St. Kitts and Nevis
+LCA,Country,America,Caribbean,St. Lucia
+MAF,Country,America,Caribbean,St. Martin
+VCT,Country,America,Caribbean,St. Vincent and the Grenadines
+TTO,Country,America,Caribbean,Trinidad and Tobago
+TCA,Country,America,Caribbean,Turks and Caicos Islands
+VIR,Country,America,Caribbean,US Virgin Islands
+BLZ,Country,America,Central America,Belize
+CRI,Country,America,Central America,Costa Rica
+SLV,Country,America,Central America,El Salvador
+GTM,Country,America,Central America,Guatemala
+HND,Country,America,Central America,Honduras
+MEX,Country,America,Central America,Mexico
+NIC,Country,America,Central America,Nicaragua
+PAN,Country,America,Central America,Panama
+CAN,Country,America,North America,Canada
+USA,Country,America,North America,United States
+ARG,Country,America,South America,Argentina
+BOL,Country,America,South America,Bolivia
+BRA,Country,America,South America,Brazil
+CHL,Country,America,South America,Chile
+COL,Country,America,South America,Colombia
+ECU,Country,America,South America,Ecuador
+GUY,Country,America,South America,Guyana
+PRY,Country,America,South America,Paraguay
+PER,Country,America,South America,Peru
+SUR,Country,America,South America,Suriname
+URY,Country,America,South America,Uruguay
+VEN,Country,America,South America,Venezuela
+CHN,Country,Asia,East Asia,China
+HKG,Country,Asia,East Asia,Hong Kong
+JPN,Country,Asia,East Asia,Japan
+MAC,Country,Asia,East Asia,Macao
+MNG,Country,Asia,East Asia,Mongolia
+PRK,Country,Asia,East Asia,North Korea
+KOR,Country,Asia,East Asia,South Korea
+AFG,Country,Asia,South Asia,Afghanistan
+BGD,Country,Asia,South Asia,Bangladesh
+BTN,Country,Asia,South Asia,Bhutan
+IND,Country,Asia,South Asia,India
+MDV,Country,Asia,South Asia,Maldives
+NPL,Country,Asia,South Asia,Nepal
+PAK,Country,Asia,South Asia,Pakistan
+LKA,Country,Asia,South Asia,Sri Lanka
+BRN,Country,Asia,Southeast Asia,Brunei
+KHM,Country,Asia,Southeast Asia,Cambodia
+IDN,Country,Asia,Southeast Asia,Indonesia
+LAO,Country,Asia,Southeast Asia,Laos
+MYS,Country,Asia,Southeast Asia,Malaysia
+MMR,Country,Asia,Southeast Asia,Myanmar
+PHL,Country,Asia,Southeast Asia,Philippines
+SGP,Country,Asia,Southeast Asia,Singapore
+THA,Country,Asia,Southeast Asia,Thailand
+TLS,Country,Asia,Southeast Asia,Timor-Leste
+VNM,Country,Asia,Southeast Asia,Vietnam
+ARM,Country,Europe,Eastern Europe,Armenia
+AZE,Country,Europe,Eastern Europe,Azerbaijan
+BLR,Country,Europe,Eastern Europe,Belarus
+EST,Country,Europe,Eastern Europe,Estonia
+GEO,Country,Europe,Eastern Europe,Georgia
+LVA,Country,Europe,Eastern Europe,Latvia
+LTU,Country,Europe,Eastern Europe,Lithuania
+MDA,Country,Europe,Eastern Europe,Moldova
+RUS,Country,Europe,Eastern Europe,Russia
+UKR,Country,Europe,Eastern Europe,Ukraine
+ALB,Country,Europe,Southeast Europe,Albania
+BIH,Country,Europe,Southeast Europe,Bosnia and Herzegovina
+BGR,Country,Europe,Southeast Europe,Bulgaria
+HRV,Country,Europe,Southeast Europe,Croatia
+CYP,Country,Europe,Southeast Europe,Cyprus
+GRC,Country,Europe,Southeast Europe,Greece
+XKX,Country,Europe,Southeast Europe,Kosovo
+MNE,Country,Europe,Southeast Europe,Montenegro
+MKD,Country,Europe,Southeast Europe,North Macedonia
+ROU,Country,Europe,Southeast Europe,Romania
+SRB,Country,Europe,Southeast Europe,Serbia
+TUR,Country,Europe,Southeast Europe,Turkey
+AND,Country,Europe,Western Europe,Andorra
+AUT,Country,Europe,Western Europe,Austria
+BEL,Country,Europe,Western Europe,Belgium
+CHI,Country,Europe,Western Europe,Channel Islands
+CZE,Country,Europe,Western Europe,Czechia
+DNK,Country,Europe,Western Europe,Denmark
+FRO,Country,Europe,Western Europe,Faroe Islands
+FIN,Country,Europe,Western Europe,Finland
+FRA,Country,Europe,Western Europe,France
+DEU,Country,Europe,Western Europe,Germany
+GIB,Country,Europe,Western Europe,Gibraltar
+GRL,Country,Europe,Western Europe,Greenland
+HUN,Country,Europe,Western Europe,Hungary
+ISL,Country,Europe,Western Europe,Iceland
+IRL,Country,Europe,Western Europe,Ireland
+IMN,Country,Europe,Western Europe,Isle of Man
+ITA,Country,Europe,Western Europe,Italy
+LIE,Country,Europe,Western Europe,Liechtenstein
+LUX,Country,Europe,Western Europe,Luxembourg
+MLT,Country,Europe,Western Europe,Malta
+MCO,Country,Europe,Western Europe,Monaco
+NLD,Country,Europe,Western Europe,Netherlands
+NOR,Country,Europe,Western Europe,Norway
+POL,Country,Europe,Western Europe,Poland
+PRT,Country,Europe,Western Europe,Portugal
+SMR,Country,Europe,Western Europe,San Marino
+SVK,Country,Europe,Western Europe,Slovakia
+SVN,Country,Europe,Western Europe,Slovenia
+ESP,Country,Europe,Western Europe,Spain
+SWE,Country,Europe,Western Europe,Sweden
+CHE,Country,Europe,Western Europe,Switzerland
+GBR,Country,Europe,Western Europe,United Kingdom
+KAZ,Country,Middle East & North Africa,Central Asia,Kazakhstan
+KGZ,Country,Middle East & North Africa,Central Asia,Kyrgyzstan
+TJK,Country,Middle East & North Africa,Central Asia,Tajikistan
+TKM,Country,Middle East & North Africa,Central Asia,Turkmenistan
+UZB,Country,Middle East & North Africa,Central Asia,Uzbekistan
+DZA,Country,Middle East & North Africa,North Africa,Algeria
+EGY,Country,Middle East & North Africa,North Africa,Egypt
+LBY,Country,Middle East & North Africa,North Africa,Libya
+MAR,Country,Middle East & North Africa,North Africa,Morocco
+TUN,Country,Middle East & North Africa,North Africa,Tunisia
+BHR,Country,Middle East & North Africa,West Asia,Bahrain
+IRN,Country,Middle East & North Africa,West Asia,Iran
+IRQ,Country,Middle East & North Africa,West Asia,Iraq
+ISR,Country,Middle East & North Africa,West Asia,Israel
+JOR,Country,Middle East & North Africa,West Asia,Jordan
+KWT,Country,Middle East & North Africa,West Asia,Kuwait
+LBN,Country,Middle East & North Africa,West Asia,Lebanon
+OMN,Country,Middle East & North Africa,West Asia,Oman
+PSE,Country,Middle East & North Africa,West Asia,Palestine
+QAT,Country,Middle East & North Africa,West Asia,Qatar
+SAU,Country,Middle East & North Africa,West Asia,Saudi Arabia
+SYR,Country,Middle East & North Africa,West Asia,Syria
+ARE,Country,Middle East & North Africa,West Asia,United Arab Emirates
+YEM,Country,Middle East & North Africa,West Asia,Yemen
+ASM,Country,Oceania,Oceania,American Samoa
+AUS,Country,Oceania,Oceania,Australia
+FJI,Country,Oceania,Oceania,Fiji
+PYF,Country,Oceania,Oceania,French Polynesia
+GUM,Country,Oceania,Oceania,Guam
+KIR,Country,Oceania,Oceania,Kiribati
+MHL,Country,Oceania,Oceania,Marshall Islands
+FSM,Country,Oceania,Oceania,Micronesia
+NRU,Country,Oceania,Oceania,Nauru
+NCL,Country,Oceania,Oceania,New Caledonia
+NZL,Country,Oceania,Oceania,New Zealand
+MNP,Country,Oceania,Oceania,Northern Mariana Islands
+PLW,Country,Oceania,Oceania,Palau
+PNG,Country,Oceania,Oceania,Papua New Guinea
+WSM,Country,Oceania,Oceania,Samoa
+SLB,Country,Oceania,Oceania,Solomon Islands
+TON,Country,Oceania,Oceania,Tonga
+TUV,Country,Oceania,Oceania,Tuvalu
+VUT,Country,Oceania,Oceania,Vanuatu
+AFE,Group,World,World,Africa Eastern and Southern
+AFW,Group,World,World,Africa Western and Central
+ARB,Group,World,World,Arab World
+CSS,Group,World,World,Caribbean small states
+CEB,Group,World,World,Central Europe and the Baltics
+EAR,Group,World,World,Early-demographic dividend
+EAS,Group,World,World,East Asia & Pacific
+EAP,Group,World,World,East Asia & Pacific (excluding high income)
+TEA,Group,World,World,East Asia & Pacific (IDA & IBRD countries)
+EMU,Group,World,World,Euro area
+ECS,Group,World,World,Europe & Central Asia
+ECA,Group,World,World,Europe & Central Asia (excluding high income)
+TEC,Group,World,World,Europe & Central Asia (IDA & IBRD countries)
+EUU,Group,World,World,European Union
+FCS,Group,World,World,Fragile and conflict affected situations
+HPC,Group,World,World,Heavily indebted poor countries (HIPC)
+HIC,Group,World,World,High income
+IBD,Group,World,World,IBRD only
+IBT,Group,World,World,IDA & IBRD total
+IDB,Group,World,World,IDA blend
+IDX,Group,World,World,IDA only
+IDA,Group,World,World,IDA total
+LTE,Group,World,World,Late-demographic dividend
+LCN,Group,World,World,Latin America & Caribbean
+LAC,Group,World,World,Latin America & Caribbean (excluding high income)
+TLA,Group,World,World,Latin America & the Caribbean (IDA & IBRD countries)
+LDC,Group,World,World,Least developed countries: UN classification
+LMY,Group,World,World,Low & middle income
+LIC,Group,World,World,Low income
+LMC,Group,World,World,Lower middle income
+MEA,Group,World,World,Middle East & North Africa & Afghanistan & Pakistan
+MNA,Group,World,World,Middle East & North Africa & Afghanistan & Pakistan (excluding high income)
+TMN,Group,World,World,Middle East & North Africa & Afghanistan & Pakistan (IDA & IBRD)
+MIC,Group,World,World,Middle income
+NAC,Group,World,World,North America
+INX,Group,World,World,Not classified
+OED,Group,World,World,OECD members
+OSS,Group,World,World,Other small states
+PSS,Group,World,World,Pacific island small states
+PST,Group,World,World,Post-demographic dividend
+PRE,Group,World,World,Pre-demographic dividend
+SST,Group,World,World,Small states
+SAS,Group,World,World,South Asia
+TSA,Group,World,World,South Asia (IDA & IBRD)
+SSF,Group,World,World,Sub-Saharan Africa
+SSA,Group,World,World,Sub-Saharan Africa (excluding high income)
+TSS,Group,World,World,Sub-Saharan Africa (IDA & IBRD countries)
+UMC,Group,World,World,Upper middle income
+WLD,Group,World,World,World
