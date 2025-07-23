@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Narrative Visualization Example</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="container">
+
+    <!-- Chart -->
+    <div id="chart-area">
+      <svg id="viz"></svg>
+      <div id="chart-controls"></div>
+    </div>
+
+    <!-- Caption -->
+    <div id="caption-area">
+      <div id="caption-content">
+        <div id="caption-title"></div>
+        <div id="caption-body" class="columns"></div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div id="nav-area">
+      <button id="prev-btn" class="scene-button" onclick="prevScene()">◀ Prev</button>
+      <div id="scene-indicators"></div>
+      <button id="next-btn" class="scene-button" onclick="nextScene()">Next ▶</button>
+    </div>
+
+  </div>
+
+  <div id="title-screen">
+    <div id="title-content">
+      <div id="title-text"></div>
+      <button id="start-button" onclick="setScene(1)">Start</button>
+    </div>
+  </div>
+
+  <!-- Markdown parser: -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <script src="js/charts/slider.js"></script>
+  <script src="js/charts/population_pyramid.js"></script>
+  <script src="js/charts/scatterplot.js"></script>
+  <script src="js/sceneManager.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
