@@ -10,12 +10,8 @@ def filter_dataframe(df, filters):
     return filtered
 
 wdi_data = pd.read_csv('data/wdi_data/wdi_data.csv')
-
-with open('data/wdi_data/series_codes.json', 'r', encoding='utf-8') as jsonFile:
-    series_codes = json.load(jsonFile)
-
-with open('data/wdi_data/country_codes.json', 'r', encoding='utf-8') as jsonFile:
-    country_codes = json.load(jsonFile)
+country_data = pd.read_csv('data/wdi_data/country_codes.csv')
+series_data = pd.read_csv('data/wdi_data/series_codes.csv')
 
 
 def generate_scatterplot(df, series_codes):
@@ -23,17 +19,24 @@ def generate_scatterplot(df, series_codes):
 
     filtered_data = filter_dataframe(df, {
         'Series Code': series_codes, 
-        'Country Code': country_codes['countries'].values()
+        'Country Code': country_data.loc[country_data['Type'] == 'Country', 'Code'].tolist()
     }).melt(id_vars=id_cols, var_name="Year", value_name="Value")
+
+    # Add Region to data
+    filtered_data["Region"] = filtered_data["Country Code"].map(
+        country_data.set_index("Code")["Region"]
+    )
 
     # Ensure values are numeric
     filtered_data["Value"] = pd.to_numeric(filtered_data["Value"], errors="coerce")
 
-    result = filtered_data.pivot_table(
-        index=["Country Name", "Country Code", "Year"],
-        columns="Series Name",
-        values="Value"
-    ).reset_index()
+    # Pivot the table
+    id_cols = ["Country Name", "Country Code", "Region", "Year"]
+    result = filtered_data.pivot_table(index=id_cols, columns="Series Name", values="Value").reset_index()
+
+    # Reorder columns to match original series order
+    result = result[id_cols + pd.Series(series_codes).map(
+        series_data.set_index("Series Code")["Series Name"]).dropna().tolist()]
 
     return result
 
@@ -68,24 +71,25 @@ def generate_population_pyramid(df, country_code):
             "Country Name", "Country Code", "Sex", "Ages", "Year", "Population"
         ]]
 
+    age_codes = list(map(lambda i: str(i).zfill(2) + str('UP' if i + 4 > 80 else i + 4).zfill(2), range(0, 85, 5)))
     return pd.concat([
         cross_multiply_dataframes(
             filter_dataframe(df, {
-                'Series Code': [series_codes['Female population']],
+                'Series Code': ['SP.POP.TOTL.FE.IN'],
                 'Country Code': [country_code],
             }),
             filter_dataframe(df, {
-                'Series Code': series_codes['Female population, percent half-decades'],
+                'Series Code': list(map(lambda code: f'SP.POP.{code}.FE.5Y', age_codes)),
                 'Country Code': [country_code],
             }),
         ),
         cross_multiply_dataframes(
             filter_dataframe(df, {
-                'Series Code': [series_codes['Male population']],
+                'Series Code': ['SP.POP.TOTL.MA.IN'],
                 'Country Code': [country_code],
             }),
             filter_dataframe(df, {
-                'Series Code': series_codes['Male population, percent half-decades'],
+                'Series Code': list(map(lambda code: f'SP.POP.{code}.MA.5Y', age_codes)),
                 'Country Code': [country_code],
             }),
         )
@@ -94,13 +98,26 @@ def generate_population_pyramid(df, country_code):
 
 with pd.option_context('display.max_rows', None, 'display.max_columns', None):
     
-    population_pyramids = ['Afghanistan', 'United States', 'Russia', 'China', 'India', 'Nigeria']
+    population_pyramids = ['Afghanistan', 'United States', 'Russia', 'China', 'India', 'Nigeria', 'Qatar']
+    country_codes = country_data.set_index('Name')['Code'].to_dict()
+    
     for country in population_pyramids:
-        code = country_codes['countries'][country]
+        code = country_codes[country]
         generate_population_pyramid(wdi_data, code).to_csv(f'data/charts/pyramids/{code}.csv')
 
-    df = generate_scatterplot(wdi_data, [series_codes['Birth rate'], series_codes['Death rate']])
-    df.to_csv('data/charts/scatterplots/births-deaths.csv')
+    scatterplots = {
+        'births-deaths': [
+            'SP.POP.TOTL', # Population
+            'SP.DYN.CBRT.IN', # Birth rate
+            'SP.DYN.CDRT.IN', # Death rate
+        ],
+        'fertility-income': [
+            'SP.POP.TOTL', # Population
+            'SP.DYN.TFRT.IN', # Fertility rate
+            'NY.GDP.PCAP.KD', # GDP per capita
+        ],
+    }
 
-    df = generate_scatterplot(wdi_data, [series_codes['GDP per capita'], series_codes['Fertility rate']])
-    df.to_csv('data/charts/scatterplots/fertility-income.csv')
+    for plot in scatterplots:
+        df = generate_scatterplot(wdi_data, scatterplots[plot])
+        df.to_csv(f'data/charts/scatterplots/{plot}.csv')
