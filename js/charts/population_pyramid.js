@@ -1,5 +1,18 @@
 // population_pyramid.js
 
+
+function loadPopulationData(path, onLoad = (data) => {}) {
+  d3.csv(path, d => ({
+    country: d["Country Name"],
+    code: d["Country Code"],
+    sex: d["Sex"],
+    ages: d["Ages"],
+    year: +d["Year"],
+    population: +d["Population"]
+  })).then(onLoad);
+}
+
+
 function drawPopulationPyramid(data, {
   title = "Population Pyramid"
 } = {}) {
