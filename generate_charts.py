@@ -54,7 +54,9 @@ def generate_population_pyramid(df, country_code):
         percent_df["Sex"] = percent_df["Series Code"].str.extract(r"\.(MA|FE)\.")
         percent_df["Sex"] = percent_df["Sex"].map({"MA": "Male", "FE": "Female"})
         percent_df["Ages"] = percent_df["Series Code"].str.extract(r"SP\.POP\.([^.]+)\.(?:MA|FE)\.5Y")
-        percent_df["Ages"] = percent_df["Ages"].str[:2] + "-" + percent_df["Ages"].str[2:]
+        percent_df["Ages"] = percent_df["Ages"].str.replace('UP', '+') \
+            .str.replace(r'(\d{2})(\d{2})', r'\1-\2', regex=True) \
+            .str.replace(r'0(\d)', r'\1', regex=True)
         percent_df = percent_df.melt(id_vars=id_cols + ["Sex", "Ages"], var_name="Year", value_name="Percent")
 
         merged = percent_df.merge(
