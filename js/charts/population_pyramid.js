@@ -1,6 +1,5 @@
 // population_pyramid.js
 
-
 function loadPopulationData(path, onLoad = (data) => {}) {
   d3.csv(path, d => ({
     country: d["Country Name"],
@@ -13,8 +12,8 @@ function loadPopulationData(path, onLoad = (data) => {}) {
 }
 
 
-function drawPopulationPyramid(data, {
-  title = "Population Pyramid"
+function createPopulationPyramid(data, {
+
 } = {}) {
 
   const maxVal = d3.max(data, d => d.population);
@@ -28,14 +27,28 @@ function drawPopulationPyramid(data, {
     .range([height - margin.bottom, margin.top])
     .padding(0.1);
   
-  // Draw fixed axes
   svg.append("g")
     .attr("transform", `translate(0,${height - margin.bottom})`)
-    .call(d3.axisBottom(x).ticks(5).tickFormat(d => Math.abs(d)));
+    .call(d3.axisBottom(x).ticks(5).tickFormat(d => d3.format(",")(Math.abs(d))));
 
   svg.append("g")
     .attr("transform", `translate(${margin.left},0)`)
     .call(d3.axisLeft(y));
+
+  svg.append("text")
+    .attr("class", "axis-label")
+    .attr("x", (width + margin.left - margin.right) / 2)
+    .attr("y", height - margin.bottom + 40)
+    .text("Total population");
+
+  svg.append("text")
+    .attr("class", "axis-label")
+    .attr("transform", "rotate(-90)")
+    .attr("x", -((height + margin.top - margin.bottom) / 2))
+    .attr("y", margin.left - 48)
+    .text("Age cohort");
+
+  let hovered = null;
 
   function drawBars(data) {
     const males = svg.selectAll(".bar-male")
@@ -49,7 +62,15 @@ function drawPopulationPyramid(data, {
       .attr("y", d => y(d.ages))
       .attr("width", d => x(0) - x(-d.population))
       .attr("height", y.bandwidth())
-      .attr("fill", "steelblue");
+      .attr("fill", "steelblue")
+      .on("mouseenter", (event, d) => {
+        hovered = d;
+        highlightBars();
+      })
+      .on("mouseleave", () => {
+        hovered = null;
+        highlightBars();
+      });
 
     males.exit().remove();
 
@@ -64,20 +85,29 @@ function drawPopulationPyramid(data, {
       .attr("y", d => y(d.ages))
       .attr("width", d => x(d.population) - x(0))
       .attr("height", y.bandwidth())
-      .attr("fill", "hotpink");
+      .attr("fill", "hotpink")
+      .on("mouseenter", (event, d) => {
+        hovered = d;
+        highlightBars();
+      })
+      .on("mouseleave", () => {
+        hovered = null;
+        highlightBars();
+      });
 
     females.exit().remove();
   }
 
-  function drawAnnotations(text, x, y) {
-    svg.append("text")
-      .attr("class", "annotation")
-      .attr("x", x)
-      .attr("y", y)
-      .text(text);
-  }
+  function highlightBars() {
+    svg.selectAll("rect")
+      .attr("stroke", null)
+      .attr("stroke-width", 0);
 
-  drawAnnotations(title, 60, margin.top);
+    svg.selectAll("rect")
+      .filter(d => [hovered].includes(d))
+      .attr("stroke", "#000")
+      .attr("stroke-width", 1.5);
+  }
 
   return (year) => drawBars(data.filter(d => d.year === year));
 }

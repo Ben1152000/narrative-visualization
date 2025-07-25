@@ -2,50 +2,44 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Narrative Visualization Example</title>
+  <title>Demographic Transition</title>
   <script src="https://d3js.org/d3.v7.min.js"></script>
   <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="js/charts/slider.js" defer></script>
+  <script src="js/charts/population_pyramid.js" defer></script>
+  <script src="js/charts/scatterplot.js" defer></script>
+  <script src="js/sceneManager.js" defer></script>
+  <script src="js/main.js" defer></script>
 </head>
 <body>
-  <div id="container">
-
-    <!-- Chart -->
+  <div class="container">
     <div id="chart-area">
-      <svg id="viz"></svg>
-      <div id="chart-controls"></div>
-    </div>
-
-    <!-- Caption -->
-    <div id="caption-area">
-      <div id="caption-content">
-        <div id="caption-title"></div>
-        <div id="caption-body" class="columns"></div>
+      <div class="content">
+        <svg id="viz"></svg>
+        <div id="chart-controls"></div>
       </div>
     </div>
 
-    <!-- Navigation -->
-    <div id="nav-area">
-      <button id="prev-btn" class="scene-button" onclick="prevScene()">◀ Prev</button>
-      <div id="scene-indicators"></div>
-      <button id="next-btn" class="scene-button" onclick="nextScene()">Next ▶</button>
+    <div id="caption-area">
+      <div class="content">
+        <div id="caption-title" class="caption"></div>
+        <div id="caption-body" class="caption columns"></div>
+      </div>
     </div>
 
+    <div id="nav-area">
+      <button onclick="prevScene()">◀ Prev</button>
+      <div id="scene-indicators"></div>
+      <button onclick="nextScene()">Next ▶</button>
+    </div>
   </div>
 
   <div id="title-screen">
-    <div id="title-content">
+    <div class="content">
       <div id="title-text"></div>
-      <button id="start-button" onclick="setScene(1)">Start</button>
+      <button class="primary" onclick="setScene(1)">Start</button>
     </div>
   </div>
-
-  <!-- Markdown parser: -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-
-  <script src="js/charts/slider.js"></script>
-  <script src="js/charts/population_pyramid.js"></script>
-  <script src="js/charts/scatterplot.js"></script>
-  <script src="js/sceneManager.js"></script>
-  <script src="js/main.js"></script>
 </body>
 </html>

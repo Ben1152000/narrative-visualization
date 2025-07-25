@@ -1,6 +1,5 @@
 // scatterplot.js
 
-
 function loadScatterplotData(path, onLoad = (data, series) => {}) {
   d3.csv(path).then((data) => {
     const series = {
@@ -22,29 +21,7 @@ function loadScatterplotData(path, onLoad = (data, series) => {}) {
 }
 
 
-const colors = {
-  "North America":    " #2f6652",  // dark evergreen
-  "Caribbean":        " #3a8060",  // light evergreen
-  "South America":    " #549146",  // forest green
-  "Central America":  " #88b76d",  // olive green
-  "Western Europe":   " #bd2d4c",  // bold crimson
-  "Eastern Europe":   " #d86b78",  // dusty rose
-  "Southeast Europe": " #a84e84",  // magenta-rose
-  "West Asia":        " #774280",  // deep plum
-  "Central Asia":     " #b28cc6",  // lilac
-  "North Africa":     " #925e8b",  // dusty plum
-  "Central Africa":   " #f7ce47",  // sunflower yellow
-  "West Africa":      " #e1a21e",  // goldenrod
-  "East Africa":      " #d28542",  // burnt orange
-  "Southern Africa":  " #f4a742",  // amber orange
-  "South Asia":       " #3c78b0",  // ocean blue
-  "East Asia":        " #4a94c0",  // steel blue
-  "Southeast Asia":   " #2e6e9e",  // deep teal blue
-  "Oceania":          " #e858d2",  // hot pink
-}
-
-
-function drawScatterplot(data, {
+function createScatterplot(data, {
   series = {x: "x", y: "y"},
   domain = {
     x: [0, d3.max(data, d => d.x)], 
@@ -52,7 +29,6 @@ function drawScatterplot(data, {
   },
   logScale = { x: false, y: false },
   radiusScale = 1,
-  title = "Scatterplot",
 } = {}) {
   const x = (logScale.x ? d3.scaleLog() : d3.scaleLinear())
     .domain(domain.x).nice()
@@ -66,16 +42,26 @@ function drawScatterplot(data, {
     .domain([0, d3.max(data, d => d.r)])
     .range([2 * radiusScale, 20 * radiusScale]);
 
-  const tooltip = chartControls.append("div")
-    .attr("class", "tooltip")
-    .style("position", "absolute")
-    .style("padding", "4px 8px")
-    .style("background", "#fff")
-    .style("border", "1px solid #ccc")
-    .style("border-radius", "4px")
-    .style("pointer-events", "none")
-    .style("font-size", "12px")
-    .style("opacity", 0);
+  const colors = {
+    "North America":    " #2f6652",  // dark evergreen
+    "Caribbean":        " #3a8060",  // light evergreen
+    "South America":    " #549146",  // forest green
+    "Central America":  " #88b76d",  // olive green
+    "Western Europe":   " #bd2d4c",  // bold crimson
+    "Eastern Europe":   " #d86b78",  // dusty rose
+    "Southeast Europe": " #a84e84",  // magenta-rose
+    "West Asia":        " #774280",  // deep plum
+    "Central Asia":     " #b28cc6",  // lilac
+    "North Africa":     " #925e8b",  // dusty plum
+    "Central Africa":   " #f7ce47",  // sunflower yellow
+    "West Africa":      " #e1a21e",  // goldenrod
+    "East Africa":      " #d28542",  // burnt orange
+    "Southern Africa":  " #f4a742",  // amber orange
+    "South Asia":       " #3c78b0",  // ocean blue
+    "East Asia":        " #4a94c0",  // steel blue
+    "Southeast Asia":   " #2e6e9e",  // deep teal blue
+    "Oceania":          " #e858d2",  // hot pink
+  }
 
   svg.append("g")
     .attr("transform", `translate(0,${height - margin.bottom})`)
@@ -85,9 +71,70 @@ function drawScatterplot(data, {
     .attr("transform", `translate(${margin.left},0)`)
     .call(d3.axisLeft(y));
 
-  function drawPoints(data) {
-    filtered = data.filter(d => d.x > 0 && d.y > 0);
-    const points = svg.selectAll("circle").data(filtered);
+  svg.append("text")
+    .attr("class", "axis-label")
+    .attr("x", (width + margin.left - margin.right) / 2)
+    .attr("y", height - margin.bottom + 40)
+    .text(series.x);
+
+  svg.append("text")
+    .attr("class", "axis-label")
+    .attr("transform", "rotate(-90)")
+    .attr("x", -((height + margin.top - margin.bottom) / 2))
+    .attr("y", margin.left - 40)
+    .text(series.y);
+
+  const tooltips = {
+    selected: chartControls.append("div")
+      .attr("class", "tooltip")
+      .style("opacity", 0),
+    hovered: chartControls.append("div")
+      .attr("class", "tooltip")
+      .style("opacity", 0),
+  }
+
+  function drawTooltips() {
+    if (selected !== null) {
+      tooltips.selected.style("opacity", 1)
+        .html(selected.country)
+        .style("left", x(selected.x) + "px")
+        .style("top", y(selected.y) + "px");
+    } else tooltips.selected.style("opacity", 0);
+
+    if (hovered !== null) {
+      tooltips.hovered.style("opacity", 1)
+        .html(hovered.country)
+        .style("left", x(hovered.x) + "px")
+        .style("top", y(hovered.y) + "px");
+    } else tooltips.hovered.style("opacity", 0);
+  }
+
+  let selected = null;
+  let hovered = null;
+
+  function highlightPoints() {
+    svg.selectAll("circle")
+      .attr("stroke", null)
+      .attr("stroke-width", 0)
+      .attr("opacity", 0.8);
+
+    svg.selectAll("circle")
+      .filter(d => [selected, hovered].includes(d))
+      .raise()
+      .attr("stroke", "#000")
+      .attr("stroke-width", 1.5)
+      .attr("opacity", 1);
+  }
+
+  function drawPoints(currentData) {
+    currentData = currentData.filter(d => d.x > 0 && d.y > 0);
+
+    // Update value of selected point
+    if (selected)
+      selected = currentData.find(d => d.code === selected.code);
+  
+    const points = svg.selectAll("circle")
+      .data(currentData, d => d.code);
 
     points.enter()
       .append("circle")
@@ -96,69 +143,43 @@ function drawScatterplot(data, {
       .attr("cy", d => y(d.y))
       .attr("r", d => r(d.r))
       .attr("fill", d => colors[d.region])
+      .attr("opacity", 0.8);
 
     points.exit().remove();
 
-    let selected = null;
+    drawTooltips();
 
-    function createTooltip(d) {
-      selected = d;
-
-      svg.selectAll("circle")
-        .attr("stroke", null)
-        .attr("stroke-width", 0)
-        .attr("opacity", 0.8);
-
-      svg.selectAll("circle")
-        .filter(d => d === selected)
-        .raise()
-        .attr("stroke", "#000")
-        .attr("stroke-width", 1.5)
-        .attr("opacity", 1);
-
-      tooltip.style("opacity", 1)
-        .html(d.country)
-        .style("left", (x(d.x) + 10) + "px")
-        .style("top", (y(d.y) - 30) + "px");
+    function selectPoint(point) {
+      selected = point;
+      highlightPoints([selected, hovered]);
+      drawTooltips();
     }
 
-    function removeTooltip() {
-      selected = null;
-
-      svg.selectAll("circle")
-        .attr("stroke", null)
-        .attr("stroke-width", 0)
-        .attr("opacity", 0.8);
-  
-      tooltip.style("opacity", 0);
+    function hoverPoint(point) {
+      hovered = point;
+      highlightPoints([selected, hovered]);
+      drawTooltips();
     }
 
-    // If hovering over a data point
-    svg.on("mousemove", (event) => {
-      const [mx, my] = d3.pointer(event);
-      let minDist = Infinity;
-      let closest = null;
-  
-      for (const d of filtered) {
-        const dx = x(d.x) - mx;
-        const dy = y(d.y) - my;
+    function findClosestWithinRadius(points, location, radius) {
+      let closest = { point: null, dist: Infinity };
+      for (const point of points) {
+        const dx = x(point.x) - location[0];
+        const dy = y(point.y) - location[1];
         const dist = dx * dx + dy * dy;
-        if (dist < minDist) {
-          minDist = dist;
-          closest = d;
+        if (dist < radius && dist < closest.dist) {
+          closest = { point: point, dist: dist };
         }
       }
+      return closest;
+    }
 
-      if (minDist < 2000) {
-        if (closest !== selected) {
-          createTooltip(closest);
-        }
-      } else removeTooltip()
+    svg.on("mousemove", (event) => {
+      hoverPoint(findClosestWithinRadius(currentData, d3.pointer(event), radius = 2000).point);
     });
-  
-    svg.on("mouseleave", () => removeTooltip());
-  };
+    svg.on("mouseleave", () => hoverPoint(null));
+    svg.on("click", () => selectPoint(hovered));
+  }
 
-  // Return callback for drawing points
   return (year) => drawPoints(data.filter(d => d.year === year));
 }

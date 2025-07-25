@@ -1,7 +1,7 @@
 // main.js
 
 // Define margin for svg
-const margin = { top: 50, right: 100, bottom: 75, left: 100 };
+const margin = { top: 48, bottom: 48, left: 64, right: 32 };
 
 const scenes = [
 
@@ -10,12 +10,16 @@ const scenes = [
   title: `
 # The Demographic Transition
 
-## An Interactive Visualization by Benjamin Darnell
+An Interactive Visualization by Benjamin Darnell
 `},
 
 
 { // scene 1
   title: `
+# Birth rate vs Death rate
+
+## Birth rate vs Death rate
+
 ### Birth rate vs Death rate
 `,
   caption: `
@@ -31,12 +35,12 @@ Ut pulvinar tellus vitae justo. Pellentesque dapibus suscipit ligula. Donec posu
 `,
   render: () => {
     loadScatterplotData("data/charts/scatterplots/births-deaths.csv", (data, series) => {
-      let updater = drawScatterplot(data, {
+      let drawScatterplot = createScatterplot(data, {
         series: series,
         domain: {x: [0, 60], y: [0, 45]},
         title: "Scatterplot 1"
       });
-      createYearSlider(updater, 1960, 2023, 2018);
+      createYearSlider(drawScatterplot, 1960, 2023, 2018);
     });
   }
 },
@@ -55,13 +59,13 @@ Aliquam erat volutpat. Nunc eleifend leo vitae magna. In id erat non orci commod
 `,
   render: () => {
     loadScatterplotData("data/charts/scatterplots/fertility-income.csv", (data, series) => {
-      let updater = drawScatterplot(data, {
+      let drawScatterplot = createScatterplot(data, {
         series: series,
         domain: {x: [0, 9], y: [100, 200000]},
         logScale: {x: false, y: true},
         title: "Scatterplot 2",
       });
-      createYearSlider(updater, 1960, 2023, 2018);
+      createYearSlider(drawScatterplot, 1960, 2023, 2018);
     });
   }
 },
@@ -78,10 +82,10 @@ Aliquam erat volutpat. Nunc eleifend leo vitae magna. In id erat non orci commod
 `,
   render: () => {
     loadPopulationData("data/charts/pyramids/USA.csv", (data) => {
-      let updater = drawPopulationPyramid(data, {
+      let drawPopulationPyramid = createPopulationPyramid(data, {
         title: "USA Population Pyramid",
       });
-      createYearSlider(updater, 1960, 2023, 2018);
+      createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
     });
   },
 },
@@ -100,10 +104,10 @@ Aliquam erat volutpat. Nunc eleifend leo vitae magna. In id erat non orci commod
 `,
   render: () => {
     loadPopulationData("data/charts/pyramids/NGA.csv", (data) => {
-      let updater = drawPopulationPyramid(data, {
+      let drawPopulationPyramid = createPopulationPyramid(data, {
         title: "Nigeria Population Pyramid"
       });
-      createYearSlider(updater, 1960, 2023, 2018);
+      createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
     });
   },
 },
@@ -114,10 +118,10 @@ Aliquam erat volutpat. Nunc eleifend leo vitae magna. In id erat non orci commod
   caption: ``,
   render: () => {
     loadPopulationData("data/charts/pyramids/RUS.csv", (data) => {
-      let updater = drawPopulationPyramid(data, {
+      let drawPopulationPyramid = createPopulationPyramid(data, {
         title: "Nigeria Population Pyramid"
       });
-      createYearSlider(updater, 1960, 2023, 2018);
+      createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
     });
   },
 },
