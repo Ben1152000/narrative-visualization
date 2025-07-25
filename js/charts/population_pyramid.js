@@ -36,13 +36,13 @@ function createPopulationPyramid(data, {
     .call(d3.axisLeft(y));
 
   svg.append("text")
-    .attr("class", "axis-label")
+    .attr("text-anchor", "middle")
     .attr("x", (width + margin.left - margin.right) / 2)
     .attr("y", height - margin.bottom + 40)
     .text("Total population");
 
   svg.append("text")
-    .attr("class", "axis-label")
+    .attr("text-anchor", "middle")
     .attr("transform", "rotate(-90)")
     .attr("x", -((height + margin.top - margin.bottom) / 2))
     .attr("y", margin.left - 48)

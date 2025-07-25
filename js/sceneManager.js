@@ -1,6 +1,6 @@
 // sceneManager.js
 
-const svg = d3.select("#viz");
+const svg = d3.select("#canvas");
 const chart = d3.select("#chart-area");
 const chartControls = d3.select("#chart-controls");
 const titleScreen = d3.select("#title-screen");
@@ -47,6 +47,12 @@ function renderSceneButtons() {
         .text(i)
         .on("click", () => setScene(i));
     }
+  });
+
+  d3.select(".scene-number.active").node()?.scrollIntoView({
+    behavior: "smooth",
+    inline: "center",
+    block: "nearest"
   });
 }
 

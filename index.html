@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Demographic Transition</title>
+  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/chart.css">
+  <link rel="stylesheet" href="css/title.css">
   <script src="https://d3js.org/d3.v7.min.js"></script>
-  <link rel="stylesheet" href="css/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="js/charts/slider.js" defer></script>
   <script src="js/charts/population_pyramid.js" defer></script>
@@ -13,30 +16,30 @@
   <script src="js/main.js" defer></script>
 </head>
 <body>
-  <div class="container">
-    <div id="chart-area">
-      <div class="content">
-        <svg id="viz"></svg>
-        <div id="chart-controls"></div>
+  <div class="container flex-column">
+    <div id="chart-area" class="container flex-column flex-center">
+      <div class="container content flex-column">
+        <svg id="canvas"></svg>
+        <div id="chart-controls" class="flex-row flex-center"></div>
       </div>
     </div>
 
-    <div id="caption-area">
-      <div class="content">
+    <div id="caption-area" class="flex-column flex-center">
+      <div class="container content flex-column">
         <div id="caption-title" class="caption"></div>
         <div id="caption-body" class="caption columns"></div>
       </div>
     </div>
 
-    <div id="nav-area">
-      <button onclick="prevScene()">◀ Prev</button>
-      <div id="scene-indicators"></div>
-      <button onclick="nextScene()">Next ▶</button>
+    <div id="nav-area" class="flex-row">
+      <button onclick="prevScene()">◀&nbsp;Prev</button>
+      <div id="scene-indicators" class="flex-row"></div>
+      <button onclick="nextScene()">Next&nbsp;▶</button>
     </div>
   </div>
 
-  <div id="title-screen">
-    <div class="content">
+  <div id="title-screen" class="page flex-column flex-center">
+    <div class="container content flex-column flex-center">
       <div id="title-text"></div>
       <button class="primary" onclick="setScene(1)">Start</button>
     </div>

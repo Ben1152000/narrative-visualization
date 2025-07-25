@@ -1,0 +1,21 @@
+/* title.css */
+
+#title-screen {
+  background: white;
+  transition: opacity 0.3s ease;
+}
+
+#title-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#title-text {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+#title-text p {
+  font-size: 1.5rem;
+  color: #666;
+}

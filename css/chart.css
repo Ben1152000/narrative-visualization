@@ -1,0 +1,64 @@
+/* chart.css */
+
+#canvas {
+  flex: 1;
+}
+
+.tooltip {
+  position: absolute;
+  transform: translate(6px, -30px);
+  padding: 4px 8px;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  pointer-events: none;
+  font-size: 12px;
+}
+
+#chart-controls {
+  height: 3rem;
+}
+
+#year-slider {
+  flex: 1;
+  appearance: none;
+  height: 6px;
+  background: #ddd;
+  border-radius: 3px;
+  outline: none;
+  transition: background 0.2s ease;
+}
+
+#year-slider:hover {
+  background: #ccc;
+}
+
+#year-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #3c78b0; /* South Asia blue or any accent */
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 0 2px rgba(0,0,0,0.2);
+  transition: background 0.2s ease;
+}
+
+#year-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #3c78b0;
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 0 2px rgba(0,0,0,0.2);
+}
+
+#year-slider::-webkit-slider-thumb:hover {
+  background: #2e5f8c;
+}
+
+#year-slider::-moz-range-thumb:hover {
+  background: #2e5f8c;
+}

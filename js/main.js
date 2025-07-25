@@ -1,7 +1,7 @@
 // main.js
 
 // Define margin for svg
-const margin = { top: 48, bottom: 48, left: 64, right: 32 };
+const margin = { top: 32, bottom: 48, left: 64, right: 32 };
 
 const scenes = [
 
