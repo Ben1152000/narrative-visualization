@@ -13,6 +13,11 @@ wdi_data = pd.read_csv('data/wdi_data/wdi_data.csv')
 country_data = pd.read_csv('data/wdi_data/country_codes.csv')
 series_data = pd.read_csv('data/wdi_data/series_codes.csv')
 
+# Replace country names with canonical versions.
+wdi_data["Country Name"] = wdi_data["Country Code"].map(
+    country_data.set_index("Code")["Name"]
+)
+
 
 def generate_scatterplot(df, series_codes):
     id_cols = ["Country Name", "Country Code", "Series Name", "Series Code"]
@@ -108,6 +113,7 @@ with pd.option_context('display.max_rows', None, 'display.max_columns', None):
         generate_population_pyramid(wdi_data, code).to_csv(f'data/charts/pyramids/{code}.csv')
 
     scatterplots = {
+        'population': ['SP.POP.TOTL'],
         'births-deaths': [
             'SP.POP.TOTL', # Population
             'SP.DYN.CBRT.IN', # Birth rate
