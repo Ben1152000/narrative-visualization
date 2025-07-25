@@ -1,5 +1,10 @@
 /* chart.css */
 
+#chart-area {
+  flex: 1;
+  padding: 0 2rem;
+}
+
 #canvas {
   flex: 1;
 }
@@ -7,12 +12,12 @@
 .tooltip {
   position: absolute;
   transform: translate(6px, -30px);
-  padding: 4px 8px;
+  padding: 0.25rem 0.5rem;
   background: #fff;
   border: 1px solid #ccc;
-  border-radius: 4px;
+  border-radius: 0.25rem;
   pointer-events: none;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 #chart-controls {
@@ -22,9 +27,9 @@
 #year-slider {
   flex: 1;
   appearance: none;
-  height: 6px;
+  height: 0.5rem;
   background: #ddd;
-  border-radius: 3px;
+  border-radius: 0.25rem;
   outline: none;
   transition: background 0.2s ease;
 }
@@ -35,8 +40,8 @@
 
 #year-slider::-webkit-slider-thumb {
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 1rem;
+  height: 1rem;
   border-radius: 50%;
   background: #3c78b0; /* South Asia blue or any accent */
   cursor: pointer;
@@ -46,8 +51,8 @@
 }
 
 #year-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 1rem;
+  height: 1rem;
   border-radius: 50%;
   background: #3c78b0;
   cursor: pointer;

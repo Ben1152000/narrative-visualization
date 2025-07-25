@@ -1,0 +1,34 @@
+/* nav.css */
+
+#nav-area {
+  background-color: #f9f9f9;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+}
+
+#scene-indicators {
+  overflow-x: auto;
+  scrollbar-width: none;       /* Firefox */
+  -ms-overflow-style: none;    /* IE/Edge */
+}
+
+.scene-number {
+  font-size: 1rem;
+  font-weight: normal;
+  cursor: pointer;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.25rem;
+  color: #333;
+  background-color: transparent;
+  transition: all 0.2s ease;
+}
+
+.scene-number:hover {
+  background-color: #eee;
+}
+
+.scene-number.active {
+  font-weight: bold;
+  background-color: #ddd;
+}

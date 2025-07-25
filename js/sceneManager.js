@@ -1,14 +1,13 @@
 // sceneManager.js
 
 const svg = d3.select("#canvas");
-const chart = d3.select("#chart-area");
 const chartControls = d3.select("#chart-controls");
 const titleScreen = d3.select("#title-screen");
 const titleText = d3.select("#title-text");
+const sceneIndicators = d3.select("#scene-indicators");
 const caption = d3.select("#caption-area");
 const captionTitle = d3.select("#caption-title");
 const captionBody = d3.select("#caption-body");
-const sceneIndicators = d3.select("#scene-indicators");
 
 let scene, width, height;
 
