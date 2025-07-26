@@ -105,7 +105,7 @@ def generate_population_pyramid(df, country_code):
 
 with pd.option_context('display.max_rows', None, 'display.max_columns', None):
     
-    population_pyramids = ['Afghanistan', 'United States', 'Russia', 'China', 'India', 'Nigeria', 'Qatar']
+    population_pyramids = ['Afghanistan', 'United States', 'Russia', 'China', 'India', 'Nigeria', 'Qatar', 'Japan']
     country_codes = country_data.set_index('Name')['Code'].to_dict()
     
     for country in population_pyramids:

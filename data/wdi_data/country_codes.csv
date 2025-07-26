@@ -25,6 +25,7 @@ REU,638,Country,Africa,East Africa,R�union
 RWA,646,Country,Africa,East Africa,Rwanda
 SYC,690,Country,Africa,East Africa,Seychelles
 SOM,706,Country,Africa,East Africa,Somalia
+XSX,706,Country,Africa,East Africa,Somaliland
 SSD,728,Country,Africa,East Africa,South Sudan
 SDN,729,Country,Africa,East Africa,Sudan
 TZA,834,Country,Africa,East Africa,Tanzania
@@ -153,6 +154,7 @@ GRC,300,Country,Europe,Southeast Europe,Greece
 XKX,926,Country,Europe,Southeast Europe,Kosovo
 MNE,499,Country,Europe,Southeast Europe,Montenegro
 MKD,807,Country,Europe,Southeast Europe,North Macedonia
+XCX,,Country,Europe,Southeast Europe,Northern Cyprus
 ROU,642,Country,Europe,Southeast Europe,Romania
 SRB,688,Country,Europe,Southeast Europe,Serbia
 TUR,792,Country,Europe,Southeast Europe,Turkey
