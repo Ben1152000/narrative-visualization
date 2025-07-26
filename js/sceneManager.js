@@ -41,7 +41,7 @@ function renderSceneButtons() {
 
   scenes.forEach((_, i) => {
     if (i > 0) {
-      sceneIndicators.append("div")
+      sceneIndicators.append("button")
         .attr("class", "scene-number" + (i === scene ? " active" : ""))
         .text(i)
         .on("click", () => setScene(i));
@@ -59,7 +59,7 @@ function renderScene() {
   // Use the Marked library to convert Markdown into HTML
   parseMarkdown = (content) => { return marked.parse(content !== undefined? content: ""); }
 
-  titleScreen.classed("hidden", scene !== 0);
+  titleScreen.classed("hide", scene !== 0);
   if (scene !== 0) {
     renderSceneButtons();
     captionTitle.html(parseMarkdown(scenes[scene].title));
@@ -67,6 +67,7 @@ function renderScene() {
     caption.node().scrollTop = 0; // Reset caption scroll position
     svg.selectAll("*").remove(); // Clear chart
     chartControls.selectAll("*").remove(); // Clear chart controls
+    chartControls.classed("hidden", !Boolean(scenes[scene].controls));
     updateDimensions(); // Dynamically calculate svg size
     scenes[scene].render();
   } else {

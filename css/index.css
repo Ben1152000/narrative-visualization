@@ -35,7 +35,7 @@ html, body {
 .flex-row {
   display: flex;
   flex-direction: row;
-  gap: 0.5rem;
+  gap: 1rem;
 }
 
 .flex-center {
@@ -58,12 +58,14 @@ button:hover {
 }
 
 button.primary {
-  font-size: 1.5rem;
-  padding: 1rem 3rem;
-  background-color: #17f;
+  background-color: #37c;
   color: white;
 }
 
 button.primary:hover {
-  background-color: #06f;
+  background-color: #258;
+}
+
+.hidden {
+  display: none !important;
 }

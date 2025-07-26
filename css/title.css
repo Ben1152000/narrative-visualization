@@ -2,20 +2,30 @@
 
 #title-screen {
   background: white;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.2s ease;
 }
 
-#title-screen.hidden {
+#title-screen.hide {
   opacity: 0;
   pointer-events: none;
+}
+
+#title-screen button {
+  font-size: 150%;
+  padding: 1rem 3rem;
 }
 
 #title-text {
   margin-bottom: 2rem;
   text-align: center;
+  font-size: 150%;
+}
+
+#title-text * {
+  font-weight: normal;
+  line-height: 1.4em;
 }
 
 #title-text p {
-  font-size: 1.5rem;
   color: #666;
 }
