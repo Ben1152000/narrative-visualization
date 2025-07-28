@@ -55,20 +55,6 @@ function createMap(data, geographies, {
   let hovered = null;
   let selected = null;
 
-  function highlightPoints(points) {
-    svg.selectAll("circle")
-      .attr("stroke", null)
-      .attr("stroke-width", 0)
-      .attr("opacity", 0.8);
-
-    svg.selectAll("circle")
-      .filter(d => points.includes(d.properties))
-      .raise()
-      .attr("stroke", "#000")
-      .attr("stroke-width", 1.5)
-      .attr("opacity", 1);
-  }
-
   function findClosestWithinRadius(points, location, radius) {
     let closest = { point: null, dist: Infinity };
     for (const point of points) {
@@ -84,6 +70,9 @@ function createMap(data, geographies, {
 
   function drawMap(currentData) {
     currentData = new Map(currentData.map(d => [d.code, d])); // map data by code
+    
+    // Update value of selected point
+    if (selected) selected = currentData.get(selected.code) || null;
 
     // Merge currentData with geographic data.
     const countries = topojson.feature(geographies, geographies.objects.countries).features
@@ -117,12 +106,26 @@ function createMap(data, geographies, {
       .attr("r", d => Math.sqrt(+d.properties.data.population) / 1000)
       .attr("fill", "white")
       .attr("opacity", 0.8);
+    
+    function highlightPoints(points) {
+      g.selectAll("circle")
+        .attr("stroke", null)
+        .attr("stroke-width", 0)
+        .attr("opacity", 0.8)
+        .filter(d => points.map(d => d ? d.code : null).includes(d.properties.code))
+        .raise()
+        .attr("stroke", "#000")
+        .attr("stroke-width", 1.5)
+        .attr("opacity", 1);
+    }
+
+    highlightPoints([selected, hovered]);
 
     svg.on("mousemove", (event) => {
       hovered = findClosestWithinRadius(
-        countries.filter(d => d.properties.data).map(d => d.properties), 
-        d3.pointer(event), 
-        radius = 2000
+        countries.filter(d => d.properties.data).map(d => d.properties),
+        d3.pointer(event),
+        radius = 2000,
       ).point;
       highlightPoints([selected, hovered]);
       tooltips.hover.update(hovered);

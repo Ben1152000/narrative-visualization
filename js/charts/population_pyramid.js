@@ -1,22 +1,26 @@
 // population_pyramid.js
 
 function loadPopulationData(path, onLoad = (data) => {}) {
-  d3.csv(path, d => ({
-    country: d["Country Name"],
-    code: d["Country Code"],
-    sex: d["Sex"],
-    ages: d["Ages"],
-    year: +d["Year"],
-    population: +d["Population"]
-  })).then(onLoad);
+  Promise.all([d3.csv(path)]).then(([data]) => {
+    onLoad(data.map(d => ({
+      country: d["Country Name"],
+      code: d["Country Code"],
+      sex: d["Sex"],
+      ages: d["Ages"],
+      values: Object.fromEntries(
+        data.columns
+          .slice(5, data.columns.length)
+          .map(year => [year, +d[year]])
+      ),
+    })));
+  });
 }
 
 
 function createPopulationPyramid(data, {
 
 } = {}) {
-
-  const maxVal = d3.max(data, d => d.population);
+  const maxVal = d3.max(data, d => d3.max(Object.values(d.values)));
 
   const x = d3.scaleLinear()
     .domain([-maxVal, maxVal])
@@ -109,5 +113,12 @@ function createPopulationPyramid(data, {
       .attr("stroke-width", 1.5);
   }
 
-  return (year) => drawBars(data.filter(d => d.year === year));
+  return (year) => drawBars(data.map(d => ({
+    country: d.country,
+    code: d.code,
+    sex: d.sex,
+    ages: d.ages,
+    year: year,
+    population: d.values[year.toString()]
+  })));
 }

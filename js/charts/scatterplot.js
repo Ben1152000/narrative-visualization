@@ -60,20 +60,6 @@ function createScatterplot(data, {
     .attr("y", margin.left - 40)
     .text(series.y);
 
-  function highlightPoints(points) {
-    svg.selectAll("circle")
-      .attr("stroke", null)
-      .attr("stroke-width", 0)
-      .attr("opacity", 0.8);
-
-    svg.selectAll("circle")
-      .filter(d => points.includes(d))
-      .raise()
-      .attr("stroke", "#000")
-      .attr("stroke-width", 1.5)
-      .attr("opacity", 1);
-  }
-
   const tooltips = {
     select: createTooltip(d => ({ 
       x: x(d.values[series.x]),
@@ -110,6 +96,18 @@ function createScatterplot(data, {
       .attr("opacity", 0.8);
 
     points.exit().remove();
+
+    function highlightPoints(points) {
+      svg.selectAll("circle")
+        .attr("stroke", null)
+        .attr("stroke-width", 0)
+        .attr("opacity", 0.8)
+        .filter(d => points.includes(d))
+        .raise()
+        .attr("stroke", "#000")
+        .attr("stroke-width", 1.5)
+        .attr("opacity", 1);
+    }
 
     highlightPoints([selected, hovered])
     tooltips.select.update(selected);

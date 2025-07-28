@@ -66,8 +66,9 @@ Watch how cohorts age over time—see the bars "drift" upwards as people grow ol
 `,
   controls: true,
   render: () => {
-    loadPopulationData("data/charts/pyramids/USA.csv", (data) => {
-      let drawPopulationPyramid = createPopulationPyramid(data, {
+    loadPopulationData("data/charts/pyramids.csv", (data) => {
+      const filtered = data.filter(d => d.code === "USA");
+      let drawPopulationPyramid = createPopulationPyramid(filtered, {
         title: "USA Population Pyramid",
       });
       createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
@@ -88,8 +89,9 @@ High fertility rates and improvements in child survival mean Nigeria’s populat
 `,
   controls: true,
   render: () => {
-    loadPopulationData("data/charts/pyramids/NGA.csv", (data) => {
-      let drawPopulationPyramid = createPopulationPyramid(data, {
+    loadPopulationData("data/charts/pyramids.csv", (data) => {
+      const filtered = data.filter(d => d.code === "NGA");
+      let drawPopulationPyramid = createPopulationPyramid(filtered, {
         title: "Nigeria Population Pyramid"
       });
       createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
@@ -110,8 +112,9 @@ As the population shrinks and ages, challenges emerge: a shrinking workforce, ri
 `,
   controls: true,
   render: () => {
-    loadPopulationData("data/charts/pyramids/JPN.csv", (data) => {
-      let drawPopulationPyramid = createPopulationPyramid(data);
+    loadPopulationData("data/charts/pyramids.csv", (data) => {
+      const filtered = data.filter(d => d.code === "JPN");
+      let drawPopulationPyramid = createPopulationPyramid(filtered);
       createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
     });
   },
@@ -122,9 +125,10 @@ As the population shrinks and ages, challenges emerge: a shrinking workforce, ri
   caption: ``,
   controls: true,
   render: () => {
-    loadPopulationData("data/charts/pyramids/RUS.csv", (data) => {
-      let drawPopulationPyramid = createPopulationPyramid(data, {
-        title: "Nigeria Population Pyramid"
+    loadPopulationData("data/charts/pyramids.csv", (data) => {
+      const filtered = data.filter(d => d.code === "RUS");
+      let drawPopulationPyramid = createPopulationPyramid(filtered, {
+        title: "Russia Population Pyramid"
       });
       createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
     });

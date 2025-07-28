@@ -36,7 +36,7 @@ def generate_scatterplot(df, series):
     return result
 
 
-def generate_population_pyramid(df, country_code):
+def generate_population_pyramid(df, country_codes):
     """
     Generates a population pyramid dataset for the given country.
     """
@@ -64,30 +64,34 @@ def generate_population_pyramid(df, country_code):
         merged["Total"] = pd.to_numeric(merged["Total"], errors="coerce")
         merged["Population"] = ((merged["Percent"] / 100) * merged["Total"]).round().astype("Int64")
 
-        return merged[[
-            "Country Name", "Country Code", "Sex", "Ages", "Year", "Population"
-        ]]
+        return merged[["Country Name", "Country Code", "Sex", "Ages", "Year", "Population"]].pivot_table(
+            index=["Country Name", "Country Code", "Sex", "Ages"],
+            columns="Year",
+            values="Population",
+            aggfunc="first",
+            sort=False
+        ).reset_index()
 
     age_codes = list(map(lambda i: str(i).zfill(2) + str('UP' if i + 4 > 80 else i + 4).zfill(2), range(0, 85, 5)))
     return pd.concat([
         cross_multiply_dataframes(
             filter_dataframe(df, {
                 'Series Code': ['SP.POP.TOTL.FE.IN'],
-                'Country Code': [country_code],
+                'Country Code': country_codes,
             }),
             filter_dataframe(df, {
                 'Series Code': list(map(lambda code: f'SP.POP.{code}.FE.5Y', age_codes)),
-                'Country Code': [country_code],
+                'Country Code': country_codes,
             }),
         ),
         cross_multiply_dataframes(
             filter_dataframe(df, {
                 'Series Code': ['SP.POP.TOTL.MA.IN'],
-                'Country Code': [country_code],
+                'Country Code': country_codes,
             }),
             filter_dataframe(df, {
                 'Series Code': list(map(lambda code: f'SP.POP.{code}.MA.5Y', age_codes)),
-                'Country Code': [country_code],
+                'Country Code': country_codes,
             }),
         )
     ], ignore_index=True)
@@ -136,11 +140,25 @@ with pd.option_context('display.max_rows', None, 'display.max_columns', None):
             .reset_index(drop=True) * 10
     )
 
+    wdi_data = create_calculated_series(wdi_data,
+        "CALC.RAGDP", 
+        "Resource-adjusted GDP per capita (constant 2015 USD)",
+        wdi_data[wdi_data["Series Code"] == "NY.GDP.PCAP.KD"].iloc[:, 4:]
+            .apply(pd.to_numeric, errors="coerce")
+            .reset_index(drop=True)
+        * (1 - wdi_data[wdi_data["Series Code"] == "NY.GDP.TOTL.RT.ZS"].iloc[:, 4:]
+            .apply(pd.to_numeric, errors="coerce")
+            .reset_index(drop=True) / 100)
+    )
+
     population_pyramids = ['Afghanistan', 'United States', 'Russia', 'China', 'India', 'Nigeria', 'Qatar', 'Japan']
     
     for country in population_pyramids:
         code = country_codes[country]
-        generate_population_pyramid(wdi_data, code).to_csv(f'data/charts/pyramids/{code}.csv')
+        generate_population_pyramid(wdi_data, [code]).to_csv(f'data/charts/pyramids/{code}.csv')
+
+    countries = country_data[country_data["Type"] == "Country"]["Code"].tolist()
+    generate_population_pyramid(wdi_data, countries).to_csv(f'data/charts/pyramids.csv')
 
     scatterplots = {
         'population': [
@@ -154,6 +172,7 @@ with pd.option_context('display.max_rows', None, 'display.max_columns', None):
             'SP.POP.TOTL', # Population
             'SP.DYN.TFRT.IN', # Fertility rate
             'NY.GDP.PCAP.KD', # GDP per capita
+            'CALC.RAGDP', # Resource-adjusted GDP per capita
         ],
     }
 
