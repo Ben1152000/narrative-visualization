@@ -9,21 +9,12 @@ def filter_dataframe(df, filters):
         filtered = filtered[filtered[key].isin(filters[key])]
     return filtered
 
-wdi_data = pd.read_csv('data/wdi_data/wdi_data.csv')
-country_data = pd.read_csv('data/wdi_data/country_codes.csv')
-series_data = pd.read_csv('data/wdi_data/series_codes.csv')
 
-# Replace country names with canonical versions.
-wdi_data["Country Name"] = wdi_data["Country Code"].map(
-    country_data.set_index("Code")["Name"]
-)
-
-
-def generate_scatterplot(df, series_codes):
+def generate_scatterplot(df, series):
     id_cols = ["Country Name", "Country Code", "Series Name", "Series Code"]
 
     filtered_data = filter_dataframe(df, {
-        'Series Code': series_codes, 
+        'Series Code': series, 
         'Country Code': country_data.loc[country_data['Type'] == 'Country', 'Code'].tolist()
     }).melt(id_vars=id_cols, var_name="Year", value_name="Value")
 
@@ -40,8 +31,7 @@ def generate_scatterplot(df, series_codes):
     result = filtered_data.pivot_table(index=id_cols, columns="Series Name", values="Value").reset_index()
 
     # Reorder columns to match original series order
-    result = result[id_cols + pd.Series(series_codes).map(
-        series_data.set_index("Series Code")["Series Name"]).dropna().tolist()]
+    result = result[id_cols + pd.Series(series).map(series_names).dropna().tolist()]
 
     return result
 
@@ -103,21 +93,62 @@ def generate_population_pyramid(df, country_code):
     ], ignore_index=True)
 
 
+wdi_data = pd.read_csv('data/wdi_data/wdi_data.csv')
+series_data = pd.read_csv('data/wdi_data/series_codes.csv')
+country_data = pd.read_csv('data/wdi_data/country_codes.csv')
+
+series_names = series_data.set_index("Series Code")["Series Name"]
+country_codes = country_data.set_index('Name')['Code'].to_dict()
+
+# Replace country names with canonical versions.
+wdi_data["Country Name"] = wdi_data["Country Code"].map(
+    country_data.set_index("Code")["Name"]
+)
+
+
 with pd.option_context('display.max_rows', None, 'display.max_columns', None):
-    
+
+    # Create calculated fields.
+    def create_calculated_series(wdi_data, series_code, series_name, values):
+        series_names[series_code] = series_name
+        new_series = wdi_data[wdi_data["Series Code"] == "SP.POP.TOTL"].copy()
+        new_series["Series Code"] = series_code
+        new_series["Series Name"] = series_names[series_code]
+        new_series.iloc[:, 4:] = values
+        return pd.concat([wdi_data, new_series], ignore_index=True)
+
+    wdi_data = create_calculated_series(wdi_data,
+        "CALC.NCRT", 
+        "Natural change rate, crude (per 1,000 people)",
+        wdi_data[wdi_data["Series Code"] == "SP.DYN.CBRT.IN"].iloc[:, 4:]
+            .apply(pd.to_numeric, errors="coerce")
+            .reset_index(drop=True)
+        - wdi_data[wdi_data["Series Code"] == "SP.DYN.CDRT.IN"].iloc[:, 4:]
+            .apply(pd.to_numeric, errors="coerce")
+            .reset_index(drop=True)
+    )
+
+    wdi_data = create_calculated_series(wdi_data,
+        "CALC.PGRT", 
+        "Population growth rate, crude (per 1,000 people)",
+        wdi_data[wdi_data["Series Code"] == "SP.POP.GROW"].iloc[:, 4:]
+            .apply(pd.to_numeric, errors="coerce")
+            .reset_index(drop=True) * 10
+    )
+
     population_pyramids = ['Afghanistan', 'United States', 'Russia', 'China', 'India', 'Nigeria', 'Qatar', 'Japan']
-    country_codes = country_data.set_index('Name')['Code'].to_dict()
     
     for country in population_pyramids:
         code = country_codes[country]
         generate_population_pyramid(wdi_data, code).to_csv(f'data/charts/pyramids/{code}.csv')
 
     scatterplots = {
-        'population': ['SP.POP.TOTL'],
-        'births-deaths': [
+        'population': [
             'SP.POP.TOTL', # Population
             'SP.DYN.CBRT.IN', # Birth rate
             'SP.DYN.CDRT.IN', # Death rate
+            'CALC.NCRT', # Natural change rate
+            'CALC.PGRT', # Population growth rate
         ],
         'fertility-income': [
             'SP.POP.TOTL', # Population
