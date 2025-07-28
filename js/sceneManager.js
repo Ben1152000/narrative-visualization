@@ -55,6 +55,11 @@ function renderSceneButtons() {
   });
 }
 
+function clearChart() {
+  svg.selectAll("*").remove(); // Clear chart
+  svg.on(".", null); // Remove bound event listeners
+}
+
 function renderScene() {
   // Use the Marked library to convert Markdown into HTML
   parseMarkdown = (content) => { return marked.parse(content !== undefined? content: ""); }
@@ -65,7 +70,7 @@ function renderScene() {
     captionTitle.html(parseMarkdown(scenes[scene].title));
     captionBody.html(parseMarkdown(scenes[scene].caption));
     caption.node().scrollTop = 0; // Reset caption scroll position
-    svg.selectAll("*").remove(); // Clear chart
+    clearChart();
     chartControls.selectAll("*").remove(); // Clear chart controls
     chartControls.classed("hidden", !Boolean(scenes[scene].controls));
     updateDimensions(); // Dynamically calculate svg size

@@ -16,12 +16,13 @@
 }
 
 #title-text {
-  margin-bottom: 2rem;
+  margin-bottom: 3rem;
   text-align: center;
   font-size: 150%;
 }
 
 #title-text * {
+  margin-bottom: 0;
   font-weight: normal;
   line-height: 1.4em;
 }

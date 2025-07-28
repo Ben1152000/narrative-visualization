@@ -1,7 +1,7 @@
 // main.js
 
 // Define margin for svg
-const margin = { top: 32, bottom: 48, left: 64, right: 32 };
+const margin = { top: 32, bottom: 64, left: 64, right: 32 };
 
 const scenes = [
 
@@ -15,29 +15,6 @@ by&nbsp;Benjamin&nbsp;Darnell
 },
 
 
-{ // Birth and Death Rates Over Time
-  title: `### The Demographic Transition`,
-  caption: `
-Countries typically progress through four stages of demographic transition:
-
-- **Stage 1**: High birth and death rates → population stable
-- **Stage 2**: Death rates fall (due to health improvements), birth rates stay high → population growth
-- **Stage 3**: Birth rates begin to fall
-- **Stage 4**: Both low birth and death rates → population stabilizes or declines
-
-Each stage reflects deeper shifts in society, such as industrialization, urbanization, and education.
-`,
-  render: () => {
-    loadLineChartData("data/charts/scatterplots/births-deaths.csv", (data, series) => {
-      let drawLineChart = createLineChart(data.filter(d => d.code === "USA"), { 
-        series: { x: series[0], y: series[1] }
-      });
-      // createYearSlider(drawScatterplot, 1960, 2023, 2018);
-    });
-  }
-},
-
-
 { // World Population Distribution
   title: `### Where Do People Live?`,
   caption: `
@@ -48,7 +25,7 @@ Some regions, particularly in Africa and South Asia, have seen explosive populat
   controls: true,
   render: () => {
     loadMapData({
-      data: "data/charts/scatterplots/births-deaths.csv", 
+      data: "data/charts/scatterplots/population.csv", 
       geographies: "data/world-atlas/countries-110m.json",
     }, (data, geographies) => {
       let drawMap = createMap(data, geographies);
@@ -69,7 +46,7 @@ This discrepancy forms the foundation of what's known as the **Demographic Trans
   controls: true,
   render: () => {
     loadMapData({
-      data: "data/charts/scatterplots/births-deaths.csv", 
+      data: "data/charts/scatterplots/population.csv", 
       geographies: "data/world-atlas/countries-110m.json",
     }, (data, geographies) => {
       let drawMap = createMap(data, geographies);
@@ -154,7 +131,37 @@ As the population shrinks and ages, challenges emerge: a shrinking workforce, ri
   },
 },
 
-// line chart
+
+{ // Birth and Death Rates Over Time
+  title: `### The Demographic Transition
+
+Countries typically progress through four stages of demographic transition:
+`,
+  caption: `
+<!-- -->
+
+- **Stage 1**: High birth and death rates, resulting in low natural growth
+
+- **Stage 2**: Falling death rate (due to health improvements), leading to increasing population growth
+
+<!-- -->
+
+- **Stage 3**: Falling birth rate (due to declining fertility), leading to slowing population growth
+
+- **Stage 4**: Low birth and death rates, causing population to stabilize
+
+`,
+  render: () => {
+    loadLineChartData("data/charts/scatterplots/population.csv", (data, series) => {
+      createLineChart(data.filter(d => d.code === "OMN"), { 
+        series: {x: series[0], ys: [series[2], series[3], series[4]]},
+        labels: {x: series[0], ys: ["Birth rate, crude", "Death rate, crude", "Natural change rate, crude"], y: "Rate (per 1,000 people)"},
+        colors: ["tomato", "steelblue", "goldenrod"]
+      });
+    });
+  }
+},
+
 
 { // Cross-Country Comparison
   title: `### Global Patterns in Demographic Transition`,
@@ -167,7 +174,7 @@ Some countries transition earlier or faster—why?
 `,
   controls: true,
   render: () => {
-    loadScatterplotData("data/charts/scatterplots/births-deaths.csv", (data, series) => {
+    loadScatterplotData("data/charts/scatterplots/population.csv", (data, series) => {
       let drawScatterplot = createScatterplot(data, {
         series: {year: series[0], r: series[1], x: series[2], y: series[3]},
         domain: {x: [0, 60], y: [0, 45]},

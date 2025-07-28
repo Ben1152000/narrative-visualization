@@ -3,7 +3,7 @@
 function createYearSlider(onInput, min = 0, max = 1, initial = max) {
   const container = chartControls.append("div")
     .attr("id", "slider-container")
-    .attr("class", "flex-row flex-center")
+    .attr("class", "flex-row flex-gap flex-center")
     .attr("style", "flex-grow: 1;");
 
   container.append("label")
