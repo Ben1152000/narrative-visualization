@@ -9,87 +9,89 @@ const caption = d3.select("#caption-area");
 const captionTitle = d3.select("#caption-title");
 const captionBody = d3.select("#caption-body");
 
-let scene, width, height;
+let width, height;
 
-function nextScene() {
-  if (scene < scenes.length - 1) {
-    ++scene;
-    renderScene();
+class SceneManager {
+  constructor(scenes = []) {
+    this.datasets = {};
+    this.scenes = scenes;
+    this.currentScene = 0;
   }
-}
 
-function prevScene() {
-  if (scene > 0) {
-    --scene;
-    renderScene();
+  addScene(scene) { 
+    this.scenes.push(scene); 
+    return this;
   }
-}
 
-function setScene(i) {
-  scene = i;
-  renderScene();
-}
-
-function updateDimensions() {
-  const bbox = svg.node().getBoundingClientRect();
-  width = bbox.width;
-  height = bbox.height;
-}
-
-function renderSceneButtons() {
-  sceneIndicators.selectAll("*").remove(); // clear old buttons
-
-  scenes.forEach((_, i) => {
-    if (i > 0) {
-      sceneIndicators.append("button")
-        .attr("class", "scene-number" + (i === scene ? " active" : ""))
-        .text(i)
-        .on("click", () => setScene(i));
+  nextScene() {
+    if (this.currentScene < this.scenes.length - 1) {
+      ++this.currentScene;
+      this.renderCurrentScene();
     }
-  });
-
-  d3.select(".scene-number.active").node()?.scrollIntoView({
-    behavior: "smooth",
-    inline: "center",
-    block: "nearest"
-  });
-}
-
-function clearChart() {
-  svg.selectAll("*").remove(); // Clear chart
-  svg.on(".", null); // Remove bound event listeners
-}
-
-function renderScene() {
-  // Use the Marked library to convert Markdown into HTML
-  parseMarkdown = (content) => { return marked.parse(content !== undefined? content: ""); }
-
-  titleScreen.classed("hide", scene !== 0);
-  if (scene !== 0) {
-    renderSceneButtons();
-    captionTitle.html(parseMarkdown(scenes[scene].title));
-    captionBody.html(parseMarkdown(scenes[scene].caption));
-    caption.node().scrollTop = 0; // Reset caption scroll position
-    clearChart();
-    chartControls.selectAll("*").remove(); // Clear chart controls
-    chartControls.classed("hidden", !Boolean(scenes[scene].controls));
-    updateDimensions(); // Dynamically calculate svg size
-    scenes[scene].render();
-  } else {
-    titleText.html(parseMarkdown(scenes[scene].title));
   }
-}
 
-// Navigate between scenes using the arrow keys
-d3.select(window).on("keydown", (event) => {
-  if (event.key === "Enter" || event.key === "ArrowRight") { 
-    event.preventDefault();
-    nextScene();
-  } else if (event.key === "ArrowLeft") { 
-    event.preventDefault();
-    prevScene();
+  prevScene() {
+    if (this.currentScene > 0) {
+      --this.currentScene;
+      this.renderCurrentScene();
+    }
   }
-});
 
-// When the window loads, render the title scene
-d3.select(window).on("load", () => setScene(0));
+  setScene(index) {
+    this.currentScene = index;
+    this.renderCurrentScene();
+  }
+
+  updateDimensions() {
+    const bbox = svg.node().getBoundingClientRect();
+    width = bbox.width;
+    height = bbox.height;
+  }
+
+  clearChart() {
+    svg.selectAll("*").remove(); // Clear chart
+    svg.on(".", null); // Remove bound event listeners
+  }
+
+  renderSceneButtons() {
+    sceneIndicators.selectAll("*").remove(); // clear old buttons
+  
+    this.scenes.forEach((_, i) => {
+      if (i > 0) {
+        sceneIndicators.append("button")
+          .attr("class", "scene-number" + (i === this.currentScene ? " active" : ""))
+          .text(i)
+          .on("click", () => this.setScene(i));
+      }
+    });
+  
+    d3.select(".scene-number.active").node()?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest"
+    });
+  }
+
+  renderCurrentScene() {
+    // Use the Marked library to convert Markdown into HTML
+    const parseMarkdown = (content) => { return marked.parse(content !== undefined? content: ""); }
+
+    const scene = this.scenes[this.currentScene];
+  
+    titleScreen.classed("hide", this.currentScene !== 0);
+    if (this.currentScene !== 0) {
+      this.renderSceneButtons();
+      captionTitle.html(parseMarkdown(scene.title));
+      captionBody.html(parseMarkdown(scene.caption));
+      caption.node().scrollTop = 0; // Reset caption scroll position
+      this.clearChart();
+      chartControls.selectAll("*").remove(); // Clear chart controls
+      chartControls.classed("hidden", !Boolean(scene.controls));
+      this.updateDimensions(); // Dynamically calculate svg size
+      scene.render(this.datasets);
+    } else {
+      titleText.html(parseMarkdown(scene.title));
+    }
+  }
+
+}

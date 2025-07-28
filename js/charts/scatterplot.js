@@ -1,24 +1,6 @@
 // scatterplot.js
 
-if (typeof regionColors === "undefined") var regionColors;
-
-function loadScatterplotData(path, onLoad = (data, series) => {}) {
-  Promise.all([d3.csv(path), d3.csv("data/region-colors.csv")]).then(([data, colorData]) => {
-    regionColors = Object.fromEntries(colorData.map(d => [d.Region, d.Color.trim()]));
-
-    const series = data.columns.slice(4, data.columns.length);
-
-    onLoad(data.map(d => ({
-      country: d["Country Name"],
-      code: d["Country Code"],
-      region: d["Region"],
-      values: Object.fromEntries(series.map(s => [s, +d[s]]))
-    })), series);
-  });
-}
-
-
-function createScatterplot(data, {
+function createScatterplot({data, regionColors,
   series = {year: "year", x: "x", y: "y", r: "r"},
   domain = {
     x: [0, d3.max(data, d => d.values[series.x])], 

@@ -151,31 +151,22 @@ with pd.option_context('display.max_rows', None, 'display.max_columns', None):
             .reset_index(drop=True) / 100)
     )
 
-    population_pyramids = ['Afghanistan', 'United States', 'Russia', 'China', 'India', 'Nigeria', 'Qatar', 'Japan']
-    
-    for country in population_pyramids:
-        code = country_codes[country]
-        generate_population_pyramid(wdi_data, [code]).to_csv(f'data/charts/pyramids/{code}.csv')
+    generate_population_pyramid(wdi_data, 
+        country_data[country_data["Type"] == "Country"]["Code"].tolist()
+    ).to_csv(f'data/charts/pyramids.csv')
 
-    countries = country_data[country_data["Type"] == "Country"]["Code"].tolist()
-    generate_population_pyramid(wdi_data, countries).to_csv(f'data/charts/pyramids.csv')
+    generate_scatterplot(wdi_data, [
+        'SP.POP.TOTL', # Population
+        'SP.DYN.CBRT.IN', # Birth rate
+        'SP.DYN.CDRT.IN', # Death rate
+        'CALC.NCRT', # Natural change rate
+        'CALC.PGRT', # Population growth rate
+    ]).to_csv(f'data/charts/populations.csv')
 
-    scatterplots = {
-        'population': [
-            'SP.POP.TOTL', # Population
-            'SP.DYN.CBRT.IN', # Birth rate
-            'SP.DYN.CDRT.IN', # Death rate
-            'CALC.NCRT', # Natural change rate
-            'CALC.PGRT', # Population growth rate
-        ],
-        'fertility-income': [
-            'SP.POP.TOTL', # Population
-            'SP.DYN.TFRT.IN', # Fertility rate
-            'NY.GDP.PCAP.KD', # GDP per capita
-            'CALC.RAGDP', # Resource-adjusted GDP per capita
-        ],
-    }
+    generate_scatterplot(wdi_data, [
+        'SP.POP.TOTL', # Population
+        'SP.DYN.TFRT.IN', # Fertility rate
+        'NY.GDP.PCAP.KD', # GDP per capita
+        'CALC.RAGDP', # Resource-adjusted GDP per capita
+    ]).to_csv(f'data/charts/fertility.csv')
 
-    for plot in scatterplots:
-        df = generate_scatterplot(wdi_data, scatterplots[plot])
-        df.to_csv(f'data/charts/scatterplots/{plot}.csv')

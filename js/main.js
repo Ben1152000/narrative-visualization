@@ -3,19 +3,28 @@
 // Define margin for svg
 const margin = { top: 32, bottom: 64, left: 64, right: 32 };
 
-const scenes = [
 
-{ // Title
+// Load each dataset and return as promise.
+function loadDatasets(loaders = []) {
+  return Promise.all(
+    Object.keys(loaders).map(key =>
+      new Promise(resolve => {
+        loaders[key](data => resolve([key, data]));
+      })
+    )
+  ).then(results => Object.fromEntries(results));
+}
+
+const sceneManager = new SceneManager()
+.addScene({ // Title
   title: `
 # The Demographic Transition Model
 
 An Interactive Visualization 
 by&nbsp;Benjamin&nbsp;Darnell
 `
-},
-
-
-{ // World Population Distribution
+})
+.addScene({ // World Population Distribution
   title: `### Where Do People Live?`,
   caption: `
 Over the last half-century, the global population has grown dramatically—from around 2.5 billion in 1950 to over 8 billion today. But this growth has not been evenly distributed.
@@ -23,18 +32,18 @@ Over the last half-century, the global population has grown dramatically—from 
 Some regions, particularly in Africa and South Asia, have seen explosive population increases, while others, like Europe, have remained relatively stable or even declined.
 `,
   controls: true,
-  render: () => {
-    loadMapData({
-      data: "data/charts/scatterplots/population.csv", 
-      geographies: "data/world-atlas/countries-110m.json",
-    }, (data, geographies) => {
-      let drawMap = createMap(data, geographies);
-      createYearSlider(drawMap, 1960, 2023, 2018);
+  render: (datasets) => {
+    const series = datasets.populationData.series;
+    let drawMap = createMap({
+      data: datasets.populationData.data, 
+      series: {year: series[0], size: series[1]},
+      geographies: datasets.geographies, 
+      regionColors: datasets.regionColors
     });
+    createYearSlider(drawMap, 1960, 2023, 2018);
   }
-},
-
-{ // Population Growth Over Time
+})
+.addScene({ // Population Growth Over Time
   title: `### Population Growth Over Time`,
   caption: `
 Why have some countries grown so rapidly while others have grown slowly or even declined?
@@ -44,18 +53,18 @@ The answer lies in fertility and mortality rates—shaped by economics, health, 
 This discrepancy forms the foundation of what's known as the **Demographic Transition Model**.
 `,
   controls: true,
-  render: () => {
-    loadMapData({
-      data: "data/charts/scatterplots/population.csv", 
-      geographies: "data/world-atlas/countries-110m.json",
-    }, (data, geographies) => {
-      let drawMap = createMap(data, geographies);
-      createYearSlider(drawMap, 1960, 2023, 2018);
+  render: (datasets) => {
+    const series = datasets.populationData.series;
+    let drawMap = createMap({
+      data: datasets.populationData.data, 
+      series: {year: series[0], size: series[1]},
+      geographies: datasets.geographies, 
+      regionColors: datasets.regionColors
     });
+    createYearSlider(drawMap, 1960, 2023, 2018);
   }
-},
-
-{ // Age Structure and Growth
+})
+.addScene({ // Age Structure and Growth
   title: `### USA Population Pyramid`,
   caption: `
 A country’s growth rate is influenced heavily by the structure of its population.
@@ -65,18 +74,15 @@ In a **population pyramid**, the population is divided by age and sex. Younger p
 Watch how cohorts age over time—see the bars "drift" upwards as people grow older.
 `,
   controls: true,
-  render: () => {
-    loadPopulationData("data/charts/pyramids.csv", (data) => {
-      const filtered = data.filter(d => d.code === "USA");
-      let drawPopulationPyramid = createPopulationPyramid(filtered, {
-        title: "USA Population Pyramid",
-      });
-      createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
+  render: (datasets) => {
+    let drawPopulationPyramid = createPopulationPyramid({
+      data: datasets.pyramidData.filter(d => d.code === "USA"),
+      title: "USA Population Pyramid",
     });
+    createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
   },
-},
-
-{ // Comparing Pyramids: Nigeria
+})
+.addScene({ // Comparing Pyramids: Nigeria
   title: `### Nigeria Population Pyramid`,
   caption: `
 Compare Nigeria’s population pyramid with that of the U.S.
@@ -88,18 +94,15 @@ This structure leads to rapid population growth, as each generation is larger th
 High fertility rates and improvements in child survival mean Nigeria’s population will likely double in the coming decades.
 `,
   controls: true,
-  render: () => {
-    loadPopulationData("data/charts/pyramids.csv", (data) => {
-      const filtered = data.filter(d => d.code === "NGA");
-      let drawPopulationPyramid = createPopulationPyramid(filtered, {
-        title: "Nigeria Population Pyramid"
-      });
-      createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
+  render: (datasets) => {
+    let drawPopulationPyramid = createPopulationPyramid({
+      data: datasets.pyramidData.filter(d => d.code === "NGA"),
+      title: "Nigeria Population Pyramid"
     });
+    createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
   },
-},
-
-{ // Comparing Pyramids: Japan
+})
+.addScene({ // Comparing Pyramids: Japan
   title: `### Japan Population Pyramid`,
   caption: `
 On the opposite end of the spectrum are countries like Japan.
@@ -111,32 +114,26 @@ This structure reflects decades of low fertility and high life expectancy.
 As the population shrinks and ages, challenges emerge: a shrinking workforce, rising healthcare costs, and fewer young people to support the old.
 `,
   controls: true,
-  render: () => {
-    loadPopulationData("data/charts/pyramids.csv", (data) => {
-      const filtered = data.filter(d => d.code === "JPN");
-      let drawPopulationPyramid = createPopulationPyramid(filtered);
-      createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
+  render: (datasets) => {
+    let drawPopulationPyramid = createPopulationPyramid({
+      data: datasets.pyramidData.filter(d => d.code === "JPN")
     });
+    createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
   },
-},
-
-{
+})
+.addScene({
   title: `### Russia Population Pyramid`,
   caption: ``,
   controls: true,
-  render: () => {
-    loadPopulationData("data/charts/pyramids.csv", (data) => {
-      const filtered = data.filter(d => d.code === "RUS");
-      let drawPopulationPyramid = createPopulationPyramid(filtered, {
-        title: "Russia Population Pyramid"
-      });
-      createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
+  render: (datasets) => {
+    let drawPopulationPyramid = createPopulationPyramid({
+      data: datasets.pyramidData.filter(d => d.code === "RUS"),
+      title: "Russia Population Pyramid"
     });
+    createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
   },
-},
-
-
-{ // Birth and Death Rates Over Time
+})
+.addScene({ // Birth and Death Rates Over Time
   title: `### The Demographic Transition
 
 Countries typically progress through four stages of demographic transition:
@@ -155,19 +152,17 @@ Countries typically progress through four stages of demographic transition:
 - **Stage 4**: Low birth and death rates, causing population to stabilize
 
 `,
-  render: () => {
-    loadLineChartData("data/charts/scatterplots/population.csv", (data, series) => {
-      createLineChart(data.filter(d => d.code === "OMN"), { 
-        series: {x: series[0], ys: [series[2], series[3], series[4]]},
-        labels: {x: series[0], ys: ["Birth rate, crude", "Death rate, crude", "Natural change rate, crude"], y: "Rate (per 1,000 people)"},
-        colors: ["tomato", "steelblue", "goldenrod"]
-      });
+  render: (datasets) => {
+    const series = datasets.populationData.series;
+    createLineChart({
+      data: datasets.populationData.data.filter(d => d.code === "OMN"),
+      series: {x: series[0], ys: [series[2], series[3], series[4]]},
+      labels: {x: series[0], ys: ["Birth rate", "Death rate", "Natural change"], y: "Rate (per 1,000 people)"},
+      colors: ["tomato", "steelblue", "goldenrod"]
     });
   }
-},
-
-
-{ // Cross-Country Comparison
+})
+.addScene({ // Cross-Country Comparison
   title: `### Global Patterns in Demographic Transition`,
   caption: `
 Each point is a country.
@@ -177,18 +172,18 @@ Notice how most countries follow a downward curve over time—from the upper-lef
 Some countries transition earlier or faster—why?
 `,
   controls: true,
-  render: () => {
-    loadScatterplotData("data/charts/scatterplots/population.csv", (data, series) => {
-      let drawScatterplot = createScatterplot(data, {
-        series: {year: series[0], r: series[1], x: series[2], y: series[3]},
-        domain: {x: [0, 60], y: [0, 45]},
-      });
-      createYearSlider(drawScatterplot, 1960, 2023, 2018);
+  render: (datasets) => {
+    const series = datasets.populationData.series;
+    let drawScatterplot = createScatterplot({
+      data: datasets.populationData.data,
+      regionColors: datasets.regionColors,
+      series: {year: series[0], r: series[1], x: series[2], y: series[3]},
+      domain: {x: [0, 60], y: [0, 45]},
     });
+    createYearSlider(drawScatterplot, 1960, 2023, 2018);
   }
-},
-
-{ // What Influences the Transition?
+})
+.addScene({ // What Influences the Transition?
   title: `### What Drives Demographic Change?`,
   caption: `
 A variety of factors shape demographic transitions:
@@ -201,19 +196,19 @@ A variety of factors shape demographic transitions:
 But income alone isn’t destiny—policies and culture matter too.
 `,
   controls: true,
-  render: () => {
-    loadScatterplotData("data/charts/scatterplots/fertility-income.csv", (data, series) => {
-      let drawScatterplot = createScatterplot(data, {
-        series: {year: series[0], r: series[1], x: series[2], y: series[3]},
-        domain: {x: [0, 9], y: [100, 200000]},
-        logScale: {x: false, y: true},
-      });
-      createYearSlider(drawScatterplot, 1960, 2023, 2018);
+  render: (datasets) => {
+    const series = datasets.fertilityData.series;
+    const drawScatterplot = createScatterplot({
+      data: datasets.fertilityData.data,
+      regionColors: datasets.regionColors, 
+      series: {year: series[0], r: series[1], x: series[2], y: series[3]},
+      domain: {x: [0, 9], y: [100, 200000]},
+      logScale: {x: false, y: true},
     });
+    createYearSlider(drawScatterplot, 1960, 2023, 2018);
   }
-},
-
-{ // Predicting the Future
+})
+.addScene({ // Predicting the Future
   title: `### What Lies Ahead?`,
   caption: `
 The world population is still growing—but the rate is slowing.
@@ -228,6 +223,79 @@ What will the global population look like in 2100?
 - How will aging populations impact society?
 `,
   render: () => {},
-},
+});
 
-]
+
+
+loadDatasets({
+  geographies: onLoad => d3.json("data/world-atlas/countries-110m.json").then(onLoad),
+
+  regionColors: onLoad => d3.csv("data/region-colors.csv").then(colorData => 
+    onLoad(Object.fromEntries(colorData.map(d => [d.Region, d.Color.trim()])))
+  ),
+
+  pyramidData: onLoad => d3.csv("data/charts/pyramids.csv").then(data => 
+    onLoad(data.map(d => ({
+      country: d["Country Name"],
+      code: d["Country Code"],
+      sex: d["Sex"],
+      ages: d["Ages"],
+      values: Object.fromEntries(
+        data.columns
+          .slice(5, data.columns.length)
+          .map(year => [year, +d[year]])
+      ),
+    })))
+  ),
+
+  populationData: onLoad => d3.csv("data/charts/populations.csv").then(data => {
+    const series = data.columns.slice(4, data.columns.length);
+    onLoad({
+      series: series,
+      data: data.map(d => ({
+        country: d["Country Name"],
+        code: d["Country Code"],
+        region: d["Region"],
+        values: Object.fromEntries(series.map(series => [series, +d[series]]))
+      })),
+    });
+  }),
+
+  fertilityData: onLoad => d3.csv("data/charts/fertility.csv").then(data => {
+    const series = data.columns.slice(4, data.columns.length);
+    onLoad({
+      series: series,
+      data: data.map(d => ({
+        country: d["Country Name"],
+        code: d["Country Code"],
+        region: d["Region"],
+        values: Object.fromEntries(series.map(series => [series, +d[series]]))
+      })),
+    });
+  }),
+
+}).then(datasets => {
+  console.log("Data loaded!");
+  sceneManager.datasets = datasets;
+
+  d3.select("#prev-button").on("click", () => { sceneManager.prevScene() });
+  d3.select("#next-button").on("click", () => { sceneManager.nextScene() });
+  d3.select("#start-button").on("click", () => { sceneManager.setScene(1) });
+
+  // Navigate between scenes using the arrow keys
+  d3.select(window).on("keydown", (event) => {
+    if (event.key === "Enter" || event.key === "ArrowRight") { 
+      event.preventDefault();
+      sceneManager.nextScene();
+    } else if (event.key === "ArrowLeft") { 
+      event.preventDefault();
+      sceneManager.prevScene();
+    }
+  });
+})
+
+// When the window loads, render the title scene
+d3.select(window).on("load", () => {
+  console.log("Window loaded!");
+  sceneManager.setScene(0);
+});

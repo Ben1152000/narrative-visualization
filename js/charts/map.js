@@ -1,31 +1,7 @@
 // map.js
 
-if (typeof regionColors === "undefined") var regionColors;
-
-function loadMapData(
-  path = {data: "", geographies: ""}, 
-  onLoad = (data, geographies) => {},
-) {
-  Promise.all([
-    d3.csv(path.data),
-    d3.json(path.geographies),
-    d3.csv("data/region-colors.csv"), 
-  ]).then(([data, geographies, colorData]) => {
-    regionColors = Object.fromEntries(colorData.map(d => [d.Region, d.Color.trim()]));
-
-    onLoad(data.map(d => ({
-      name: d["Country Name"],
-      code: d["Country Code"],
-      region: d["Region"],
-      year: +d["Year"],
-      population: +d["Population, total"],
-    })), geographies);
-  });
-}
-
-
-function createMap(data, geographies, {
-
+function createMap({data, geographies, regionColors,
+  series = {year: "year", size: "size"},
 } = {}) {
   const projection = d3.geoNaturalEarth1()
     .scale(height / 2.6)
@@ -103,7 +79,7 @@ function createMap(data, geographies, {
       .enter()
       .append("circle")
       .attr("transform", d => `translate(${d.properties.x},${d.properties.y})`)
-      .attr("r", d => Math.sqrt(+d.properties.data.population) / 1000)
+      .attr("r", d => Math.sqrt(+d.properties.data.values[series.size]) / 1000)
       .attr("fill", "white")
       .attr("opacity", 0.8);
     
@@ -142,5 +118,5 @@ function createMap(data, geographies, {
     });
   }
 
-  return (year) => drawMap(data.filter(d => d.year === year));
+  return (year) => drawMap(data.filter(d => d.values[series.year] === year));
 }
