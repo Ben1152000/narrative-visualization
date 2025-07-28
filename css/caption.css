@@ -12,7 +12,8 @@
   line-height: 1.4em;
 }
 
-.caption > *:first-child {
+.caption > *:first-child,
+.caption > *:first-child > li > p {
   margin-top: 0;
 }
 

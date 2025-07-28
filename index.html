@@ -4,12 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Demographic Transition</title>
+
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/index.css">
   <link rel="stylesheet" href="css/title.css">
   <link rel="stylesheet" href="css/chart.css">
   <link rel="stylesheet" href="css/caption.css">
   <link rel="stylesheet" href="css/nav.css">
+
   <script src="https://d3js.org/d3.v7.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://d3js.org/topojson.v3.min.js"></script>
@@ -24,10 +26,10 @@
 </head>
 <body>
   <div class="container flex-column">
-    <div id="chart-area" class="container flex-column flex-center">
+    <div id="chart-area" class="container flex-grow flex-column flex-center">
       <div class="container content flex-column">
-        <svg id="canvas"></svg>
-        <div id="chart-controls" class="flex-row flex-center"></div>
+        <svg id="canvas" class="flex-grow"></svg>
+        <div id="chart-controls" class="flex-row flex-gap flex-center"></div>
       </div>
     </div>
 
@@ -38,7 +40,7 @@
       </div>
     </div>
 
-    <div id="nav-area" class="flex-row">
+    <div id="nav-area" class="flex-row flex-justify">
       <button onclick="prevScene()">◀&nbsp;Prev</button>
       <div id="scene-indicators" class="flex-row"></div>
       <button onclick="nextScene()">Next&nbsp;▶</button>
