@@ -4,8 +4,9 @@ function createMap({data, geographies, regionColors,
   series = {year: "year", size: "size"},
 } = {}) {
   const projection = d3.geoNaturalEarth1()
-    .scale(height / 2.6)
-    .center([5, 12])
+    .scale(height / 2.8)
+    .rotate([-11, 0])
+    .center([0, 15])
     .translate([width / 2, height / 2]);
 
   const path = d3.geoPath().projection(projection);
@@ -24,8 +25,8 @@ function createMap({data, geographies, regionColors,
   // svg.call(zoom);
 
   const tooltips = {
-    select: createTooltip(d => ({ x: d.x, y: d.y, content: d.name })),
-    hover: createTooltip(d => ({ x: d.x, y: d.y, content: d.name })),
+    select: createTooltip(d => ({ x: d.centroid[0], y: d.centroid[1], content: d.name })),
+    hover: createTooltip(d => ({ x: d.centroid[0], y: d.centroid[1], content: d.name })),
   }
 
   let hovered = null;
@@ -34,8 +35,8 @@ function createMap({data, geographies, regionColors,
   function findClosestWithinRadius(points, location, radius) {
     let closest = { point: null, dist: Infinity };
     for (const point of points) {
-      const dx = point.x - location[0];
-      const dy = point.y - location[1];
+      const dx = point.centroid[0] - location[0];
+      const dy = point.centroid[1] - location[1];
       const dist = dx * dx + dy * dy;
       if (dist < radius && dist < closest.dist) {
         closest = { point: point, dist: dist };
@@ -56,8 +57,7 @@ function createMap({data, geographies, regionColors,
         ...d,
         properties: {
           ...d.properties,
-          x: path.centroid(d)[0],
-          y: path.centroid(d)[1],
+          centroid: d.properties.center ? projection(d.properties.center) : path.centroid(d),
           data: currentData.get(d.properties.code),
         }
       }));
@@ -71,27 +71,27 @@ function createMap({data, geographies, regionColors,
       .append("path")
       .attr("d", path)
       .attr("fill", d => (d.properties.data ? regionColors[d.properties.data.region] || "#ccc" : "#eee"))
-      .attr("stroke", "#666")
-      .attr("stroke-width", 0.5);
+      .attr("stroke", "#fff")
+      .attr("stroke-width", 0.2);
 
     g.selectAll("circle")
       .data(countries.filter(d => d.properties.data))
       .enter()
       .append("circle")
-      .attr("transform", d => `translate(${d.properties.x},${d.properties.y})`)
-      .attr("r", d => Math.sqrt(+d.properties.data.values[series.size]) / 1000)
+      .attr("transform", d => `translate(${d.properties.centroid[0]},${d.properties.centroid[1]})`)
+      .attr("r", d => Math.sqrt(+d.properties.data.values[series.size]) / 2000)
       .attr("fill", "white")
       .attr("opacity", 0.8);
     
     function highlightPoints(points) {
       g.selectAll("circle")
-        .attr("stroke", null)
-        .attr("stroke-width", 0)
+        .attr("stroke", "#888")
+        .attr("stroke-width", 0.5)
         .attr("opacity", 0.8)
         .filter(d => points.map(d => d ? d.code : null).includes(d.properties.code))
         .raise()
         .attr("stroke", "#000")
-        .attr("stroke-width", 1.5)
+        .attr("stroke-width", 0.5)
         .attr("opacity", 1);
     }
 

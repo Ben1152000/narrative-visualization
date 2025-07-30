@@ -1,9 +1,7 @@
 // population_pyramid.js
 
-function createPopulationPyramid({data,
-  title = "Population Pyramid",
-} = {}) {
-  const maxVal = d3.max(data, d => d3.max(Object.values(d.values)));
+function createPopulationPyramid({data, title} = {}) {
+  const maxVal = d3.max(data, d => d3.max(Object.values(d.values))) * 1.15;
 
   const x = d3.scaleLinear()
     .domain([-maxVal, maxVal])
@@ -22,11 +20,29 @@ function createPopulationPyramid({data,
     .attr("transform", `translate(${margin.left},0)`)
     .call(d3.axisLeft(y));
 
+  if (title) {
+    svg.append("text")
+      .attr("text-anchor", "middle")
+      .attr("x", (width + margin.left - margin.right) / 2)
+      .attr("y", margin.top - 8)
+      .attr("font-size", "16px")
+      .attr("font-weight", "bold")
+      .text(title);
+  }
+
   svg.append("text")
-    .attr("text-anchor", "middle")
-    .attr("x", (width + margin.left - margin.right) / 2)
+    .attr("text-anchor", "end")
+    .attr("x", (width + margin.left - margin.right) * 0.46)
     .attr("y", height - margin.bottom + 40)
-    .text("Total population");
+    .attr("fill", "steelblue")
+    .text("Male Population");
+
+  svg.append("text")
+    .attr("text-anchor", "start")
+    .attr("x", (width + margin.left - margin.right) * 0.54)
+    .attr("y", height - margin.bottom + 40)
+    .attr("fill", "hotpink")
+    .text("Female Population");
 
   svg.append("text")
     .attr("text-anchor", "middle")
@@ -35,7 +51,33 @@ function createPopulationPyramid({data,
     .attr("y", margin.left - 48)
     .text("Age cohort");
 
+  const barLabel = svg.append("text")
+    .attr("class", "bar-label")
+    .attr("font-size", "12px")
+    .attr("fill", "#000")
+    .attr("text-anchor", "middle")
+    .attr("pointer-events", "none")
+    .style("display", "none");
+
   let hovered = null;
+
+  function highlightBars() {
+    svg.selectAll("rect")
+      .attr("stroke-width", 0)
+      .filter(d => [hovered].includes(d))
+      .attr("stroke-width", 1.5);
+
+    if (hovered) {
+      barLabel
+        .raise()
+        .attr("x", hovered.sex === "Male" ? x(-hovered.population) - 6 : x(hovered.population) + 6)
+        .attr("y", y(hovered.ages) + y.bandwidth() / 2 + 4)
+        .attr("text-anchor", hovered.sex === "Male" ? "end" : "start")
+        .attr("fill", hovered.sex === "Male" ? "steelblue" : "hotpink")
+        .text(d3.format(",")(hovered.population))
+        .style("display", "block");
+    } else barLabel.style("display", "none");
+  }
 
   function drawBars(data) {
     const males = svg.selectAll(".bar-male")
@@ -50,14 +92,10 @@ function createPopulationPyramid({data,
       .attr("width", d => x(0) - x(-d.population))
       .attr("height", y.bandwidth())
       .attr("fill", "steelblue")
-      .on("mouseenter", (event, d) => {
-        hovered = d;
-        highlightBars();
-      })
-      .on("mouseleave", () => {
-        hovered = null;
-        highlightBars();
-      });
+      .attr("stroke", "midnightblue")
+      .attr("stroke-width", 0)
+      .on("mouseenter", (event, d) => { hovered = d; highlightBars(); })
+      .on("mouseleave", () => { hovered = null; highlightBars(); });
 
     males.exit().remove();
 
@@ -73,27 +111,14 @@ function createPopulationPyramid({data,
       .attr("width", d => x(d.population) - x(0))
       .attr("height", y.bandwidth())
       .attr("fill", "hotpink")
-      .on("mouseenter", (event, d) => {
-        hovered = d;
-        highlightBars();
-      })
-      .on("mouseleave", () => {
-        hovered = null;
-        highlightBars();
-      });
+      .attr("stroke", "mediumvioletred")
+      .attr("stroke-width", 0)
+      .on("mouseenter", (event, d) => { hovered = d; highlightBars(); })
+      .on("mouseleave", () => { hovered = null; highlightBars(); });
 
     females.exit().remove();
-  }
 
-  function highlightBars() {
-    svg.selectAll("rect")
-      .attr("stroke", null)
-      .attr("stroke-width", 0);
-
-    svg.selectAll("rect")
-      .filter(d => [hovered].includes(d))
-      .attr("stroke", "#000")
-      .attr("stroke-width", 1.5);
+    highlightBars();
   }
 
   return (year) => drawBars(data.map(d => ({

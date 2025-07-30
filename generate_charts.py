@@ -1,5 +1,3 @@
-import csv
-import json
 import pandas as pd
 
 # Filter pandas dataframe by column names and values.
@@ -10,12 +8,12 @@ def filter_dataframe(df, filters):
     return filtered
 
 
-def generate_scatterplot(df, series):
+def generate_scatterplot(df, countries, series):
     id_cols = ["Country Name", "Country Code", "Series Name", "Series Code"]
 
     filtered_data = filter_dataframe(df, {
         'Series Code': series, 
-        'Country Code': country_data.loc[country_data['Type'] == 'Country', 'Code'].tolist()
+        'Country Code': countries,
     }).melt(id_vars=id_cols, var_name="Year", value_name="Value")
 
     # Add Region to data
@@ -151,11 +149,10 @@ with pd.option_context('display.max_rows', None, 'display.max_columns', None):
             .reset_index(drop=True) / 100)
     )
 
-    generate_population_pyramid(wdi_data, 
-        country_data[country_data["Type"] == "Country"]["Code"].tolist()
-    ).to_csv(f'data/charts/pyramids.csv')
+    countries = country_data[country_data["Type"] == "Country"]["Code"].tolist()
+    generate_population_pyramid(wdi_data, countries).to_csv(f'data/charts/pyramids.csv')
 
-    generate_scatterplot(wdi_data, [
+    generate_scatterplot(wdi_data, countries, [
         'SP.POP.TOTL', # Population
         'SP.DYN.CBRT.IN', # Birth rate
         'SP.DYN.CDRT.IN', # Death rate
@@ -163,10 +160,24 @@ with pd.option_context('display.max_rows', None, 'display.max_columns', None):
         'CALC.PGRT', # Population growth rate
     ]).to_csv(f'data/charts/populations.csv')
 
-    generate_scatterplot(wdi_data, [
+    generate_scatterplot(wdi_data, countries, [
         'SP.POP.TOTL', # Population
         'SP.DYN.TFRT.IN', # Fertility rate
         'NY.GDP.PCAP.KD', # GDP per capita
         'CALC.RAGDP', # Resource-adjusted GDP per capita
     ]).to_csv(f'data/charts/fertility.csv')
 
+    pd.concat([
+        df := generate_scatterplot(wdi_data, countries, [
+            'SP.POP.TOTL', # Population
+        ]),
+        df.assign(Region="World")
+    ]).groupby(["Region", "Year"], as_index=False).sum(numeric_only=True).melt(
+        id_vars=["Region", "Year"], 
+        var_name="Series", 
+        value_name="value"
+    ).pivot_table(
+        index=["Series", "Year"], 
+        columns="Region", 
+        values="value"
+    ).reset_index().to_csv(f'data/charts/regions.csv')

@@ -1,9 +1,5 @@
 // main.js
 
-// Define margin for svg
-const margin = { top: 32, bottom: 64, left: 64, right: 32 };
-
-
 // Load each dataset and return as promise.
 function loadDatasets(loaders = []) {
   return Promise.all(
@@ -27,20 +23,23 @@ by&nbsp;Benjamin&nbsp;Darnell
 .addScene({ // World Population Distribution
   title: `### Where Do People Live?`,
   caption: `
-Over the last half-century, the global population has grown dramatically—from around 2.5 billion in 1950 to over 8 billion today. But this growth has not been evenly distributed.
+Over the last half-century, the global population has grown dramatically—from around 3 billion in 1960 to over 8 billion today. But this growth has not been evenly distributed.
 
 Some regions, particularly in Africa and South Asia, have seen explosive population increases, while others, like Europe, have remained relatively stable or even declined.
 `,
-  controls: true,
+  controls: false,
   render: (datasets) => {
-    const series = datasets.populationData.series;
-    let drawMap = createMap({
-      data: datasets.populationData.data, 
-      series: {year: series[0], size: series[1]},
-      geographies: datasets.geographies, 
-      regionColors: datasets.regionColors
+    const regions = datasets.regionData.regions;
+    createLineChart({
+      title: "Population by Region",
+      data: datasets.regionData.data.filter(d => d.series === "Population, total"),
+      series: {x: regions[0], ys: regions.slice(1)},
+      labels: {x: regions[0], ys: regions.slice(1), y: "Population (in millions)"},
+      axisFormat: {x: d3.format("d"), y: d => d / 1e6},
+      domain: {x: [1960, 2024], y: [1e7, 1e10]},
+      logScale: {x: false, y: true},
+      colors: regions.slice(1).map(region => datasets.regionColors[region]),
     });
-    createYearSlider(drawMap, 1960, 2023, 2018);
   }
 })
 .addScene({ // Population Growth Over Time
@@ -54,6 +53,7 @@ This discrepancy forms the foundation of what's known as the **Demographic Trans
 `,
   controls: true,
   render: (datasets) => {
+    console.log(datasets.geographies.objects.countries.geometries.map(d => d.properties.name))
     const series = datasets.populationData.series;
     let drawMap = createMap({
       data: datasets.populationData.data, 
@@ -116,19 +116,8 @@ As the population shrinks and ages, challenges emerge: a shrinking workforce, ri
   controls: true,
   render: (datasets) => {
     let drawPopulationPyramid = createPopulationPyramid({
-      data: datasets.pyramidData.filter(d => d.code === "JPN")
-    });
-    createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
-  },
-})
-.addScene({
-  title: `### Russia Population Pyramid`,
-  caption: ``,
-  controls: true,
-  render: (datasets) => {
-    let drawPopulationPyramid = createPopulationPyramid({
-      data: datasets.pyramidData.filter(d => d.code === "RUS"),
-      title: "Russia Population Pyramid"
+      data: datasets.pyramidData.filter(d => d.code === "JPN"),
+      title: "Japan Population Pyramid",
     });
     createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
   },
@@ -155,10 +144,11 @@ Countries typically progress through four stages of demographic transition:
   render: (datasets) => {
     const series = datasets.populationData.series;
     createLineChart({
+      title: "Oman, Birth and Death rates",
       data: datasets.populationData.data.filter(d => d.code === "OMN"),
       series: {x: series[0], ys: [series[2], series[3], series[4]]},
       labels: {x: series[0], ys: ["Birth rate", "Death rate", "Natural change"], y: "Rate (per 1,000 people)"},
-      colors: ["tomato", "steelblue", "goldenrod"]
+      colors: ["tomato", "steelblue", "goldenrod"],
     });
   }
 })
@@ -175,6 +165,7 @@ Some countries transition earlier or faster—why?
   render: (datasets) => {
     const series = datasets.populationData.series;
     let drawScatterplot = createScatterplot({
+      title: "Birth rate vs Death rate",
       data: datasets.populationData.data,
       regionColors: datasets.regionColors,
       series: {year: series[0], r: series[1], x: series[2], y: series[3]},
@@ -199,6 +190,7 @@ But income alone isn’t destiny—policies and culture matter too.
   render: (datasets) => {
     const series = datasets.fertilityData.series;
     const drawScatterplot = createScatterplot({
+      title: "Fertility rate vs GDP per capita",
       data: datasets.fertilityData.data,
       regionColors: datasets.regionColors, 
       series: {year: series[0], r: series[1], x: series[2], y: series[3]},
@@ -228,9 +220,23 @@ What will the global population look like in 2100?
 
 
 loadDatasets({
-  geographies: onLoad => d3.json("data/world-atlas/countries-110m.json").then(onLoad),
+  geographies: onLoad => d3.json("data/geographies/natural-earth/countries.topo.json").then(data =>
+    onLoad({
+      ...data, objects: {
+        countries: {
+          ...data.objects.countries, geometries: data.objects.countries.geometries.map(g => ({
+            ...g, properties: {
+              name: g.properties.NAME,
+              code: g.properties.ISO_A3 !== "-99" ? g.properties.ISO_A3 : g.properties.ADM0_A3,
+              center: [g.properties.LABEL_X, g.properties.LABEL_Y],
+            }
+          }))
+        }
+      }
+    })
+  ),
 
-  regionColors: onLoad => d3.csv("data/region-colors.csv").then(colorData => 
+  regionColors: onLoad => d3.csv("data/wdi_data/region_colors.csv").then(colorData => 
     onLoad(Object.fromEntries(colorData.map(d => [d.Region, d.Color.trim()])))
   ),
 
@@ -274,6 +280,16 @@ loadDatasets({
     });
   }),
 
+  regionData: onLoad => d3.csv("data/charts/regions.csv").then(data => {
+    const regions = data.columns.slice(2, data.columns.length);
+    onLoad({
+      regions: regions,
+      data: data.map(d => ({
+        series: d["Series"],
+        values: Object.fromEntries(regions.map(region => [region, +d[region]]))
+      })),
+    });
+  })
 }).then(datasets => {
   console.log("Data loaded!");
   sceneManager.datasets = datasets;

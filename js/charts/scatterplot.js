@@ -1,6 +1,6 @@
 // scatterplot.js
 
-function createScatterplot({data, regionColors,
+function createScatterplot({data, title, regionColors,
   series = {year: "year", x: "x", y: "y", r: "r"},
   domain = {
     x: [0, d3.max(data, d => d.values[series.x])], 
@@ -28,6 +28,16 @@ function createScatterplot({data, regionColors,
   svg.append("g")
     .attr("transform", `translate(${margin.left},0)`)
     .call(d3.axisLeft(y));
+
+  if (title) {
+    svg.append("text")
+      .attr("text-anchor", "middle")
+      .attr("x", (width + margin.left - margin.right) / 2)
+      .attr("y", margin.top - 8)
+      .attr("font-size", "16px")
+      .attr("font-weight", "bold")
+      .text(title);
+  }
 
   svg.append("text")
     .attr("text-anchor", "middle")

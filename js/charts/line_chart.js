@@ -1,12 +1,13 @@
 // line_chart.js
 
-function createLineChart({data,
+function createLineChart({data, title,
   series = { x: "Year", ys: [] },
   labels = { ...series, y: "Series" },
   domain = {
     x: d3.extent(data, d => d.values[series.x]),
     y: [0, d3.max(data, d => d3.max(series.ys, y => d.values[y]))],
   },
+  axisFormat = { x: d => d, y: d => d },
   logScale = { x: false, y: false },
   colors = [],
 } = {}) {
@@ -21,11 +22,11 @@ function createLineChart({data,
   // Axis
   svg.append("g")
     .attr("transform", `translate(0,${height - margin.bottom})`)
-    .call(d3.axisBottom(x));
+    .call(d3.axisBottom(x).tickFormat(axisFormat.x));
 
   svg.append("g")
     .attr("transform", `translate(${margin.left},0)`)
-    .call(d3.axisLeft(ys));
+    .call(d3.axisLeft(ys).tickFormat(axisFormat.y));
 
   // Line generator for each y series
   series.ys.forEach((y, i) => {
@@ -43,6 +44,16 @@ function createLineChart({data,
       .attr("d", line);
   })
 
+  if (title) {
+    svg.append("text")
+      .attr("text-anchor", "middle")
+      .attr("x", (width + margin.left - margin.right) / 2)
+      .attr("y", margin.top - 8)
+      .attr("font-size", "16px")
+      .attr("font-weight", "bold")
+      .text(title);
+  }
+
   // Axis labels
   svg.append("text")
     .attr("text-anchor", "middle")
@@ -56,15 +67,6 @@ function createLineChart({data,
     .attr("x", -((height + margin.top - margin.bottom) / 2))
     .attr("y", margin.left - 40)
     .text(labels.y);
-
-  labels.ys.forEach((y, i) => {
-    svg.append("text")
-      .attr("text-anchor", "end")
-      .attr("x", width - margin.right)
-      .attr("y", margin.top + i * 20)
-      .attr("fill", i < colors.length? colors[i] : "gray")
-      .text(y);
-  });
 
   // Hover interaction
   const hoverLine = svg.append("line")
@@ -101,18 +103,40 @@ function createLineChart({data,
         .attr("x1", x(xVal))
         .attr("x2", x(xVal));
 
-      series.ys.forEach((y, j) => {
-        const yVal = d.values[y];
-        hoverPoints[j]
-          .attr("cx", x(xVal))
-          .attr("cy", ys(yVal))
-          .style("opacity", yVal);
-        hoverText[j]
-          .attr("x", x(xVal) + 6)
-          .attr("y", ys(yVal) - 6)
-          .text(`${yVal ? yVal.toFixed(2) : "–"}`)
-          .style("opacity", yVal);
+      const formatNumber = (n) => n.toLocaleString(undefined, {
+        minimumFractionDigits: 0, maximumFractionDigits: 2
       });
+
+      const mouseY = d3.pointer(event)[1];
+
+      // Build list of y positions and distances from cursor
+      const yPositions = series.ys.map((y, j) => {
+        const yVal = d.values[y];
+        const yPos = ys(yVal);
+        const dist = Math.abs(mouseY - yPos);
+        return { index: j, yVal, yPos, dist };
+      });
+
+      // Find closest point in Y
+      const closest = yPositions.reduce((a, b) => (a.dist < b.dist ? a : b));
+
+      // Draw all points
+      yPositions.forEach(({ index, yVal, yPos }) => {
+        hoverPoints[index]
+          .attr("cx", x(xVal))
+          .attr("cy", yPos)
+          .style("opacity", yVal ? 1 : 0);
+        hoverText[index]
+          .attr("x", x(xVal) + (x(xVal) < width * 0.8 ? 6 : -6))
+          .attr("y", yPos - 6)
+          .attr("text-anchor", x(xVal) < width * 0.8 ? "start" : "end")
+          .text(`${labels.ys[index]}: ${yVal ? formatNumber(yVal) : "–"}`)
+          .style("opacity", yVal ? 1 : 0);
+      });
+
+      // Bring closest to front
+      hoverPoints[closest.index].raise();
+      hoverText[closest.index].raise();
     }
   })
   .on("mouseleave", () => {
