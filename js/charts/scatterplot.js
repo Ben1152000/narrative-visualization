@@ -71,6 +71,7 @@ function createScatterplot({data, title, regionColors,
   function drawPoints(currentData) {
     // Update value of selected point
     if (selected) selected = currentData.find(d => d.code === selected.code) || null;
+    if (hovered) hovered = currentData.find(d => d.code === hovered.code) || null;
 
     // Filter out negative values.
     currentData = currentData.filter(d => d.values[series.x] > 0 && d.values[series.y] > 0);
@@ -103,6 +104,7 @@ function createScatterplot({data, title, regionColors,
 
     highlightPoints([selected, hovered])
     tooltips.select.update(selected);
+    tooltips.hover.update(hovered);
 
     function findClosestWithinRadius(points, location, radius) {
       let closest = { point: null, dist: Infinity };

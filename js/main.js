@@ -53,15 +53,20 @@ This discrepancy forms the foundation of what's known as the **Demographic Trans
 `,
   controls: true,
   render: (datasets) => {
-    console.log(datasets.geographies.objects.countries.geometries.map(d => d.properties.name))
     const series = datasets.populationData.series;
-    let drawMap = createMap({
+    const fertilityColor = d3.scaleDiverging()
+      .domain([0, 2, 10])  // low, midpoint (2), high
+      .interpolator(t => d3.interpolateRdYlBu(1 - t));  // or your own function
+    const drawMap = createMap({
       data: datasets.populationData.data, 
-      series: {year: series[0], size: series[1]},
       geographies: datasets.geographies, 
+      series: {year: series[0], size: series[1], color: series[6]},
+      labels: {year: "Year", size: "Population", color: "Fertility Rate"},
+      colorScale: fertilityColor,
       regionColors: datasets.regionColors
     });
-    createYearSlider(drawMap, 1960, 2023, 2018);
+    const stopScene = createYearSlider(drawMap, 1960, 2023);
+    return stopScene;
   }
 })
 .addScene({ // Age Structure and Growth
@@ -75,11 +80,12 @@ Watch how cohorts age over time—see the bars "drift" upwards as people grow ol
 `,
   controls: true,
   render: (datasets) => {
-    let drawPopulationPyramid = createPopulationPyramid({
+    const drawPopulationPyramid = createPopulationPyramid({
       data: datasets.pyramidData.filter(d => d.code === "USA"),
       title: "USA Population Pyramid",
     });
-    createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
+    const stopScene = createYearSlider(drawPopulationPyramid, 1960, 2023);
+    return stopScene;
   },
 })
 .addScene({ // Comparing Pyramids: Nigeria
@@ -95,11 +101,12 @@ High fertility rates and improvements in child survival mean Nigeria’s populat
 `,
   controls: true,
   render: (datasets) => {
-    let drawPopulationPyramid = createPopulationPyramid({
+    const drawPopulationPyramid = createPopulationPyramid({
       data: datasets.pyramidData.filter(d => d.code === "NGA"),
       title: "Nigeria Population Pyramid"
     });
-    createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
+    const stopScene = createYearSlider(drawPopulationPyramid, 1960, 2023);
+    return stopScene;
   },
 })
 .addScene({ // Comparing Pyramids: Japan
@@ -115,11 +122,12 @@ As the population shrinks and ages, challenges emerge: a shrinking workforce, ri
 `,
   controls: true,
   render: (datasets) => {
-    let drawPopulationPyramid = createPopulationPyramid({
+    const drawPopulationPyramid = createPopulationPyramid({
       data: datasets.pyramidData.filter(d => d.code === "JPN"),
       title: "Japan Population Pyramid",
     });
-    createYearSlider(drawPopulationPyramid, 1960, 2023, 2018);
+    const stopScene = createYearSlider(drawPopulationPyramid, 1960, 2023);
+    return stopScene;
   },
 })
 .addScene({ // Birth and Death Rates Over Time
@@ -164,14 +172,15 @@ Some countries transition earlier or faster—why?
   controls: true,
   render: (datasets) => {
     const series = datasets.populationData.series;
-    let drawScatterplot = createScatterplot({
+    const drawScatterplot = createScatterplot({
       title: "Birth rate vs Death rate",
       data: datasets.populationData.data,
       regionColors: datasets.regionColors,
       series: {year: series[0], r: series[1], x: series[2], y: series[3]},
       domain: {x: [0, 60], y: [0, 45]},
     });
-    createYearSlider(drawScatterplot, 1960, 2023, 2018);
+    const stopScene = createYearSlider(drawScatterplot, 1960, 2023);
+    return stopScene;
   }
 })
 .addScene({ // What Influences the Transition?
@@ -197,7 +206,8 @@ But income alone isn’t destiny—policies and culture matter too.
       domain: {x: [0, 9], y: [100, 200000]},
       logScale: {x: false, y: true},
     });
-    createYearSlider(drawScatterplot, 1960, 2023, 2018);
+    const stopScene = createYearSlider(drawScatterplot, 1960, 2023);
+    return stopScene;
   }
 })
 .addScene({ // Predicting the Future
@@ -300,7 +310,10 @@ loadDatasets({
 
   // Navigate between scenes using the arrow keys
   d3.select(window).on("keydown", (event) => {
-    if (event.key === "Enter" || event.key === "ArrowRight") { 
+    if (event.key === "Enter") {
+      event.preventDefault();
+      sceneManager.nextScene();
+    } else if (event.key === "ArrowRight") { 
       event.preventDefault();
       sceneManager.nextScene();
     } else if (event.key === "ArrowLeft") { 

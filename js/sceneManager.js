@@ -17,6 +17,7 @@ class SceneManager {
     this.datasets = {};
     this.scenes = scenes;
     this.currentScene = 0;
+    this.stopScene = () => {};
   }
 
   addScene(scene) { 
@@ -60,7 +61,7 @@ class SceneManager {
     this.scenes.forEach((_, i) => {
       if (i > 0) {
         sceneIndicators.append("button")
-          .attr("class", "scene-number" + (i === this.currentScene ? " active" : ""))
+          .attr("class", "square scene-number" + (i === this.currentScene ? " active" : ""))
           .text(i)
           .on("click", () => this.setScene(i));
       }
@@ -89,7 +90,11 @@ class SceneManager {
       chartControls.selectAll("*").remove(); // Clear chart controls
       chartControls.classed("hidden", !Boolean(scene.controls));
       this.updateDimensions(); // Dynamically calculate svg size
-      scene.render(this.datasets);
+
+      this.stopScene(); // stop any prior playback loop
+      const result = scene.render(this.datasets);
+      this.stopScene = typeof result === "function" ? result : () => {}
+
     } else {
       titleText.html(parseMarkdown(scene.title));
     }

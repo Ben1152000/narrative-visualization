@@ -158,6 +158,7 @@ with pd.option_context('display.max_rows', None, 'display.max_columns', None):
         'SP.DYN.CDRT.IN', # Death rate
         'CALC.NCRT', # Natural change rate
         'CALC.PGRT', # Population growth rate
+        'SP.DYN.TFRT.IN', # Fertility rate
     ]).to_csv(f'data/charts/populations.csv')
 
     generate_scatterplot(wdi_data, countries, [

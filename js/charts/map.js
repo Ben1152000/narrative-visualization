@@ -1,12 +1,16 @@
 // map.js
 
 function createMap({data, geographies, regionColors,
-  series = {year: "year", size: "size"},
+  series = {year: "year", size: "size", color: "color"},
+  labels = {year: "Year", size: "Size", color: "Color"},
+  colorScale = d3.scaleSequential()
+    .domain([d3.min(data, d => +d.values[series.color]), d3.max(data, d => +d.values[series.color])])
+    .interpolator(d3.interpolateViridis),
 } = {}) {
-  const projection = d3.geoNaturalEarth1()
+  const projection = d3.geoNaturalEarth2()
     .scale(height / 2.8)
     .rotate([-11, 0])
-    .center([0, 15])
+    .center([5, 16])
     .translate([width / 2, height / 2]);
 
   const path = d3.geoPath().projection(projection);
@@ -24,9 +28,27 @@ function createMap({data, geographies, regionColors,
 
   // svg.call(zoom);
 
+  const r = d3.scaleSqrt() // square-root to make area proportional
+    .domain([0, d3.max(data, d => +d.values[series.size])])
+    .range([1.5, 25]);
+
+  const color = colorScale;
+
+  const formatNumber = (n) => n.toLocaleString(undefined, {
+    minimumFractionDigits: 0, maximumFractionDigits: 2
+  });
+
+  const generateContent = (d) => ({ 
+    x: d.centroid[0],
+    y: d.centroid[1],
+    content: `${d.data.country}<br />
+              ${labels.size}: ${formatNumber(d.data.values[series.size])}<br />
+              ${labels.color}: ${formatNumber(d.data.values[series.color])}`
+  })
+
   const tooltips = {
-    select: createTooltip(d => ({ x: d.centroid[0], y: d.centroid[1], content: d.name })),
-    hover: createTooltip(d => ({ x: d.centroid[0], y: d.centroid[1], content: d.name })),
+    select: createTooltip(generateContent), 
+    hover: createTooltip(generateContent),
   }
 
   let hovered = null;
@@ -48,8 +70,12 @@ function createMap({data, geographies, regionColors,
   function drawMap(currentData) {
     currentData = new Map(currentData.map(d => [d.code, d])); // map data by code
     
-    // Update value of selected point
-    if (selected) selected = currentData.get(selected.code) || null;
+    // Update value of tooltips
+    if (selected) selected.data = currentData.get(selected.code) || null;
+    if (hovered) hovered.data = currentData.get(hovered.code) || null;
+
+    tooltips.select.update(selected);
+    tooltips.hover.update(hovered);
 
     // Merge currentData with geographic data.
     const countries = topojson.feature(geographies, geographies.objects.countries).features
@@ -70,7 +96,7 @@ function createMap({data, geographies, regionColors,
       .enter()
       .append("path")
       .attr("d", path)
-      .attr("fill", d => (d.properties.data ? regionColors[d.properties.data.region] || "#ccc" : "#eee"))
+      .attr("fill", d => (d.properties.data ? color(d.properties.data.values[series.color]) || "#ccc" : "#eee"))
       .attr("stroke", "#fff")
       .attr("stroke-width", 0.2);
 
@@ -79,19 +105,19 @@ function createMap({data, geographies, regionColors,
       .enter()
       .append("circle")
       .attr("transform", d => `translate(${d.properties.centroid[0]},${d.properties.centroid[1]})`)
-      .attr("r", d => Math.sqrt(+d.properties.data.values[series.size]) / 2000)
+      .attr("r", d => r(+d.properties.data.values[series.size]))
       .attr("fill", "white")
       .attr("opacity", 0.8);
     
     function highlightPoints(points) {
       g.selectAll("circle")
-        .attr("stroke", "#888")
-        .attr("stroke-width", 0.5)
+        .attr("stroke", "#666")
+        .attr("stroke-width", 1)
         .attr("opacity", 0.8)
         .filter(d => points.map(d => d ? d.code : null).includes(d.properties.code))
         .raise()
         .attr("stroke", "#000")
-        .attr("stroke-width", 0.5)
+        .attr("stroke-width", 1.5)
         .attr("opacity", 1);
     }
 
@@ -117,6 +143,56 @@ function createMap({data, geographies, regionColors,
       tooltips.select.update(hovered);
     });
   }
+
+  function drawLegend({x = 0, y = 0, width = width / 4, height = 10} = {}) {
+    const legendSvg = svg.append("g")
+      .attr("class", "legend")
+      .attr("transform", `translate(${x},${y + height})`);
+    
+    const defs = svg.append("defs");
+    const gradient = defs.append("linearGradient")
+      .attr("id", "legend-gradient")
+      .attr("x1", "0%").attr("x2", "100%")
+      .attr("y1", "0%").attr("y2", "0%");
+    
+    // Compute t-to-color mapping from scale's domain
+    const [min, mid, max] = colorScale.domain();
+    const steps = 20;
+
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const val = min + t * (max - min);
+      gradient.append("stop")
+        .attr("offset", `${t * 100}%`)
+        .attr("stop-color", colorScale(val));
+    }
+
+    legendSvg.append("rect")
+      .attr("width", width)
+      .attr("height", height)
+      .style("fill", "url(#legend-gradient)");
+
+    const legendScale = d3.scaleLinear()
+      .domain(color.domain())
+      .range([0, width / 5]);
+
+    const legendAxis = d3.axisBottom(legendScale)
+      .ticks(5)
+      .tickSize(height + 4)
+      .tickFormat(d3.format(".2s"));
+
+    legendSvg.append("text")
+      .attr("transform", `translate(0,-10)`)
+      .attr("font-size", "16px")
+      .text(labels.color);
+
+    legendSvg.append("g")
+      .attr("transform", `translate(0,0)`)
+      .call(legendAxis)
+      .select(".domain").remove();
+  }
+
+  drawLegend({x: 10, y: height - margin.bottom, width: 200, height: 10});
 
   return (year) => drawMap(data.filter(d => d.values[series.year] === year));
 }

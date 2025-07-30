@@ -9,7 +9,7 @@ function createPopulationPyramid({data, title} = {}) {
 
   const y = d3.scaleBand()
     .domain(data.map(d => d.ages))
-    .range([height - margin.bottom, margin.top])
+    .range([height - margin.bottom, margin.top + 10])
     .padding(0.1);
   
   svg.append("g")
@@ -80,6 +80,8 @@ function createPopulationPyramid({data, title} = {}) {
   }
 
   function drawBars(data) {
+    if (hovered) hovered = data.find(d => d.sex === hovered.sex && d.ages === hovered.ages) || null;
+
     const males = svg.selectAll(".bar-male")
       .data(data.filter(d => d.sex === "Male"), d => d.ages);
 

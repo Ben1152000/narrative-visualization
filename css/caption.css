@@ -1,7 +1,7 @@
 /* caption.css */
 
 #caption-area {
-  height: 8rem;
+  height: 20vh;
   background-color: #f8f8f8;
   overflow-y: auto;
   padding: 0 2rem;
