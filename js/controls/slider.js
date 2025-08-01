@@ -41,22 +41,21 @@ function createYearSlider(onInput, min = 0, max = 1, initial = min) {
   }
 
   function pauseSlider() {
-    console.log("STOPPING");
     clearInterval(interval);
     playButton.text("▶");
     playing = false;
   }
 
+  function toggleSlider() { playing ? pauseSlider() : playSlider() }
+
   const playButton = container.append("button")
     .attr("id", "play-button")
     .attr("class", "square")
     .text("▶")
-    .on("click", () => playing ? pauseSlider() : playSlider());
+    .on("click", toggleSlider);
 
   onInput(initial);
   playSlider();
-
-  console.log("RETURNING")
 
   return pauseSlider
 }

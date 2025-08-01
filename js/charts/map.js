@@ -67,9 +67,71 @@ function createMap({data, geographies, regionColors,
     return closest;
   }
 
-  function drawMap(currentData) {
+  let countries = topojson.feature(geographies, geographies.objects.countries).features
+  .map(d => ({...d,
+    properties: {...d.properties,
+      centroid: d.properties.center ? projection(d.properties.center) : path.centroid(d),
+    }
+  }));
+
+  // Draw country outlines
+  g.selectAll("path")
+    .data(countries, d => d.properties.code)
+    .enter()
+    .append("path")
+    .attr("d", path)
+    .attr("fill", "#eee")
+    .attr("stroke", "#fff")
+    .attr("stroke-width", 0.2);
+
+  // Draw data points
+  g.selectAll("circle")
+    .data(countries, d => d.properties.code)
+    .enter()
+    .append("circle")
+    .attr("transform", d => `translate(${d.properties.centroid[0]},${d.properties.centroid[1]})`)
+    .attr("r", 0)
+    .attr("fill", "white")
+    .attr("opacity", 0.8);
+
+  function highlightPoints(points) {
+    g.selectAll("circle")
+      .attr("stroke", "#666")
+      .attr("stroke-width", 1)
+      .attr("opacity", 0.8)
+      .filter(d => points.map(d => d ? d.code : null).includes(d.properties.code))
+      .raise()
+      .attr("stroke", "#000")
+      .attr("stroke-width", 1.5)
+      .attr("opacity", 1);
+  }
+
+  svg.on("mousemove", (event) => {
+    hovered = findClosestWithinRadius(
+      countries.filter(d => d.properties.data).map(d => d.properties),
+      d3.pointer(event),
+      radius = 2000,
+    ).point;
+    highlightPoints([selected, hovered]);
+    tooltips.hover.update(hovered);
+  });
+  svg.on("mouseleave", () => {
+    hovered = null;
+    highlightPoints([selected, hovered]);
+    tooltips.hover.update(null);
+  });
+  svg.on("click", () => {
+    selected = hovered;
+    highlightPoints([selected, hovered]);
+    tooltips.select.update(hovered);
+  });
+
+  function updateMap(currentData) {
     currentData = new Map(currentData.map(d => [d.code, d])); // map data by code
-    
+    countries.forEach(d => {
+      d.properties.data = currentData.get(d.properties.code) || null;
+    });
+
     // Update value of tooltips
     if (selected) selected.data = currentData.get(selected.code) || null;
     if (hovered) hovered.data = currentData.get(hovered.code) || null;
@@ -77,71 +139,19 @@ function createMap({data, geographies, regionColors,
     tooltips.select.update(selected);
     tooltips.hover.update(hovered);
 
-    // Merge currentData with geographic data.
-    const countries = topojson.feature(geographies, geographies.objects.countries).features
-      .map(d => ({
-        ...d,
-        properties: {
-          ...d.properties,
-          centroid: d.properties.center ? projection(d.properties.center) : path.centroid(d),
-          data: currentData.get(d.properties.code),
-        }
-      }));
-
-    g.selectAll("*").remove(); // clear old map
-
-    // Draw country outlines
+    // Update fill color of paths
     g.selectAll("path")
-      .data(countries)
-      .enter()
-      .append("path")
-      .attr("d", path)
-      .attr("fill", d => (d.properties.data ? color(d.properties.data.values[series.color]) || "#ccc" : "#eee"))
-      .attr("stroke", "#fff")
-      .attr("stroke-width", 0.2);
+      .data(countries, d => d.properties.code)
+      .attr("fill", d => d.properties.data ? color(d.properties.data.values[series.color]) || "#ccc" : "#eee");
 
     g.selectAll("circle")
-      .data(countries.filter(d => d.properties.data))
-      .enter()
-      .append("circle")
+      .data(countries.filter(d => d.properties.data), d => d.properties.code)
       .attr("transform", d => `translate(${d.properties.centroid[0]},${d.properties.centroid[1]})`)
       .attr("r", d => r(+d.properties.data.values[series.size]))
       .attr("fill", "white")
       .attr("opacity", 0.8);
     
-    function highlightPoints(points) {
-      g.selectAll("circle")
-        .attr("stroke", "#666")
-        .attr("stroke-width", 1)
-        .attr("opacity", 0.8)
-        .filter(d => points.map(d => d ? d.code : null).includes(d.properties.code))
-        .raise()
-        .attr("stroke", "#000")
-        .attr("stroke-width", 1.5)
-        .attr("opacity", 1);
-    }
-
     highlightPoints([selected, hovered]);
-
-    svg.on("mousemove", (event) => {
-      hovered = findClosestWithinRadius(
-        countries.filter(d => d.properties.data).map(d => d.properties),
-        d3.pointer(event),
-        radius = 2000,
-      ).point;
-      highlightPoints([selected, hovered]);
-      tooltips.hover.update(hovered);
-    });
-    svg.on("mouseleave", () => {
-      hovered = null;
-      highlightPoints([selected, hovered]);
-      tooltips.hover.update(null);
-    });
-    svg.on("click", () => {
-      selected = hovered;
-      highlightPoints([selected, hovered]);
-      tooltips.select.update(hovered);
-    });
   }
 
   function drawLegend({x = 0, y = 0, width = width / 4, height = 10} = {}) {
@@ -194,5 +204,5 @@ function createMap({data, geographies, regionColors,
 
   drawLegend({x: 10, y: height - margin.bottom, width: 200, height: 10});
 
-  return (year) => drawMap(data.filter(d => d.values[series.year] === year));
+  return (year) => updateMap(data.filter(d => d.values[series.year] === year));
 }
