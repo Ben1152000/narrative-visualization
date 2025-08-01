@@ -21,11 +21,16 @@ by&nbsp;Benjamin&nbsp;Darnell
 `
 })
 .addScene({ // World Population Distribution
-  title: `### Where Do People Live?`,
   caption: `
-Over the last half-century, the global population has grown dramatically—from around 3 billion in 1960 to over 8 billion today. But this growth has not been evenly distributed.
+### Where Do People Live?
+
+<div class="columns">
+
+Over the last half-century, the global population has grown dramatically, increasing from around 3 billion in 1960 to over 8 billion today. However, this growth has not been evenly distributed.
 
 Some regions, particularly in Africa and South Asia, have seen explosive population increases, while others, like Europe, have remained relatively stable or even declined.
+
+</div>
 `,
   controls: false,
   render: (datasets) => {
@@ -43,13 +48,20 @@ Some regions, particularly in Africa and South Asia, have seen explosive populat
   }
 })
 .addScene({ // Population Growth Over Time
-  title: `### Population Growth Over Time`,
   caption: `
-Why have some countries grown so rapidly while others have grown slowly or even declined?
+### Population Growth Over Time
 
-The answer lies in fertility and mortality rates—shaped by economics, health, education, and policy.
+<div class="columns">
 
-This discrepancy forms the foundation of what's known as the **Demographic Transition Model**.
+The rate of population growth can be seen via a metric called **fertility rate**, defined as the average number of children born to a woman over her lifetime.
+
+Since each generation requires slightly more than two children to replace both parents (to account for gender imbalance and child mortality), the threshold of 2.1 children per woman is called replacement level.
+
+Notice that across most nations, fertility starts high and decreases over time. This effect, as well as its causes and characteristics are the basis for the **Demographic Transition Model**, which describes the typical stages countries go through as they develop.
+
+*Drag the slider to see how the map changes over time.*
+
+</div>
 `,
   controls: true,
   render: (datasets) => {
@@ -69,14 +81,50 @@ This discrepancy forms the foundation of what's known as the **Demographic Trans
     return stopScene;
   }
 })
-.addScene({ // Age Structure and Growth
-  title: `### USA Population Pyramid`,
+.addScene({ // Birth and Death Rates Over Time
   caption: `
+Let's look at a specific country and observe how its birth and death rates evolve over time. Countries typically progress through four stages of demographic transition:
+
+<!-- -->
+
+<div class="columns">
+
+- **Stage 1**: In pre-industrial societies, death rates and birth rates are high and roughly in balance.
+
+- **Stage 2**: As a country starts developing, death rates drop quickly due to improvements in increase life expectancy and reduced disease, leading to a large increase in population growth.
+
+<!-- -->
+
+- **Stage 3**: Birth rates fall due to declining fertility, causing population growth to slow down.
+
+- **Stage 4**: In developed countries, there are low birth rates and low death rates, and the population levels off.
+
+</div>
+`,
+  render: (datasets) => {
+    const series = datasets.populationData.series;
+    createLineChart({
+      title: "Oman: Birth rate, Death rate, and Natural change",
+      data: datasets.populationData.data.filter(d => d.code === "OMN"),
+      series: {x: series[0], ys: [series[2], series[3], series[4]]},
+      labels: {x: series[0], ys: ["Birth rate", "Death rate", "Natural change"], y: "Rate (per 1,000 people)"},
+      colors: ["tomato", "steelblue", "goldenrod"],
+    });
+  }
+})
+.addScene({ // Age Structure and Growth
+  caption: `
+### USA Population Pyramid
+
+<div class="columns">
+
 A country’s growth rate is influenced heavily by the structure of its population.
 
 In a **population pyramid**, the population is divided by age and sex. Younger populations with wide bases suggest high growth, while older populations with narrow bases suggest low or negative growth.
 
 Watch how cohorts age over time—see the bars "drift" upwards as people grow older.
+
+</div>
 `,
   controls: true,
   render: (datasets) => {
@@ -89,8 +137,11 @@ Watch how cohorts age over time—see the bars "drift" upwards as people grow ol
   },
 })
 .addScene({ // Comparing Pyramids: Nigeria
-  title: `### Nigeria Population Pyramid`,
   caption: `
+### Nigeria Population Pyramid
+
+<div class="columns">
+
 Compare Nigeria’s population pyramid with that of the U.S.
 
 Nigeria has one of the youngest populations in the world. The broad base of the pyramid shows that a large share of the population is under age 15.
@@ -98,6 +149,8 @@ Nigeria has one of the youngest populations in the world. The broad base of the 
 This structure leads to rapid population growth, as each generation is larger than the one before.
 
 High fertility rates and improvements in child survival mean Nigeria’s population will likely double in the coming decades.
+
+</div>
 `,
   controls: true,
   render: (datasets) => {
@@ -110,8 +163,11 @@ High fertility rates and improvements in child survival mean Nigeria’s populat
   },
 })
 .addScene({ // Comparing Pyramids: Japan
-  title: `### Japan Population Pyramid`,
   caption: `
+### Japan Population Pyramid
+
+<div class="columns">
+
 On the opposite end of the spectrum are countries like Japan.
 
 Japan has one of the oldest populations in the world. The pyramid is narrow at the bottom and wide at the top—meaning fewer young people and many elderly.
@@ -119,6 +175,8 @@ Japan has one of the oldest populations in the world. The pyramid is narrow at t
 This structure reflects decades of low fertility and high life expectancy.
 
 As the population shrinks and ages, challenges emerge: a shrinking workforce, rising healthcare costs, and fewer young people to support the old.
+
+</div>
 `,
   controls: true,
   render: (datasets) => {
@@ -130,44 +188,19 @@ As the population shrinks and ages, challenges emerge: a shrinking workforce, ri
     return stopScene;
   },
 })
-.addScene({ // Birth and Death Rates Over Time
-  title: `### The Demographic Transition
-
-Countries typically progress through four stages of demographic transition:
-`,
-  caption: `
-<!-- -->
-
-- **Stage 1**: High birth and death rates, resulting in low natural growth
-
-- **Stage 2**: Falling death rate (due to health improvements), leading to increasing population growth
-
-<!-- -->
-
-- **Stage 3**: Falling birth rate (due to declining fertility), leading to slowing population growth
-
-- **Stage 4**: Low birth and death rates, causing population to stabilize
-
-`,
-  render: (datasets) => {
-    const series = datasets.populationData.series;
-    createLineChart({
-      title: "Oman, Birth and Death rates",
-      data: datasets.populationData.data.filter(d => d.code === "OMN"),
-      series: {x: series[0], ys: [series[2], series[3], series[4]]},
-      labels: {x: series[0], ys: ["Birth rate", "Death rate", "Natural change"], y: "Rate (per 1,000 people)"},
-      colors: ["tomato", "steelblue", "goldenrod"],
-    });
-  }
-})
 .addScene({ // Cross-Country Comparison
-  title: `### Global Patterns in Demographic Transition`,
   caption: `
+### Global Patterns in Demographic Transition
+
+<div class="columns">
+
 Each point is a country.
 
 Notice how most countries follow a downward curve over time—from the upper-left (high birth/death) to the lower-right (low birth/death).
 
 Some countries transition earlier or faster—why?
+
+</div>
 `,
   controls: true,
   render: (datasets) => {
@@ -184,8 +217,11 @@ Some countries transition earlier or faster—why?
   }
 })
 .addScene({ // What Influences the Transition?
-  title: `### What Drives Demographic Change?`,
   caption: `
+### What Drives Demographic Change?
+
+<div class="columns">
+
 A variety of factors shape demographic transitions:
 
 - **Income**: As GDP per capita rises, birth rates tend to fall.
@@ -194,6 +230,8 @@ A variety of factors shape demographic transitions:
 - **Urbanization** and **family planning access** also play key roles.
 
 But income alone isn’t destiny—policies and culture matter too.
+
+</div>
 `,
   controls: true,
   render: (datasets) => {
@@ -211,10 +249,12 @@ But income alone isn’t destiny—policies and culture matter too.
   }
 })
 .addScene({ // Predicting the Future
-  title: `### What Lies Ahead?`,
   caption: `
-The world population is still growing—but the rate is slowing.
+### What Lies Ahead?
 
+<div class="columns">
+
+The world population is still growing—but the rate is slowing.
 
 Many countries are approaching zero or even negative growth.
 
@@ -223,6 +263,8 @@ What will the global population look like in 2100?
 - Which countries will grow?
 - Which will shrink?
 - How will aging populations impact society?
+
+</div>
 `,
   render: () => {},
 });
@@ -234,7 +276,8 @@ loadDatasets({
     onLoad({
       ...data, objects: {
         countries: {
-          ...data.objects.countries, geometries: data.objects.countries.geometries.map(g => ({
+          ...data.objects.countries, 
+          geometries: data.objects.countries.geometries.map(g => ({
             ...g, properties: {
               name: g.properties.NAME,
               code: g.properties.ISO_A3 !== "-99" ? g.properties.ISO_A3 : g.properties.ADM0_A3,
@@ -319,6 +362,9 @@ loadDatasets({
     } else if (event.key === "ArrowLeft") { 
       event.preventDefault();
       sceneManager.prevScene();
+    } else if (event.key === " ") {
+      event.preventDefault();
+      d3.select("#play-button").node()?.click();
     }
   });
 })

@@ -6,7 +6,6 @@ const titleScreen = d3.select("#title-screen");
 const titleText = d3.select("#title-text");
 const sceneIndicators = d3.select("#scene-indicators");
 const caption = d3.select("#caption-area");
-const captionTitle = d3.select("#caption-title");
 const captionBody = d3.select("#caption-body");
 
 let width, height;
@@ -83,7 +82,6 @@ class SceneManager {
     titleScreen.classed("hide", this.currentScene !== 0);
     if (this.currentScene !== 0) {
       this.renderSceneButtons();
-      captionTitle.html(parseMarkdown(scene.title));
       captionBody.html(parseMarkdown(scene.caption));
       caption.node().scrollTop = 0; // Reset caption scroll position
       this.clearChart();
