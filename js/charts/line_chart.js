@@ -10,6 +10,7 @@ function createLineChart({data, title,
   axisFormat = { x: d => d, y: d => d },
   logScale = { x: false, y: false },
   colors = [],
+  annotations = [] // array of { x, label }
 } = {}) {
   const x = (logScale.x ? d3.scaleLog() : d3.scaleLinear())
     .domain(domain.x).nice()
@@ -48,7 +49,7 @@ function createLineChart({data, title,
     svg.append("text")
       .attr("text-anchor", "middle")
       .attr("x", (width + margin.left - margin.right) / 2)
-      .attr("y", margin.top - 8)
+      .attr("y", margin.top - 16)
       .attr("font-size", "16px")
       .attr("font-weight", "bold")
       .text(title);
@@ -143,5 +144,27 @@ function createLineChart({data, title,
     hoverLine.style("opacity", 0);
     hoverPoints.forEach(dot => dot.style("opacity", 0));
     hoverText.forEach(text => text.style("opacity", 0));
+  });
+
+  // Vertical line annotations
+  annotations.forEach(({ x: xVal, label }) => {
+    const screenX = x(xVal);
+    if (screenX >= margin.left && screenX <= width - margin.right) {
+      svg.append("line")
+        .attr("x1", screenX)
+        .attr("x2", screenX)
+        .attr("y1", margin.top)
+        .attr("y2", height - margin.bottom)
+        .attr("stroke", "#666")
+        .attr("stroke-dasharray", "4")
+        .attr("stroke-width", 1);
+
+      svg.append("text")
+        .attr("x", screenX + 4)
+        .attr("y", margin.top + 12)
+        .attr("font-size", "12px")
+        .attr("fill", "#666")
+        .text(label);
+    }
   });
 }

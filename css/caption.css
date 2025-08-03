@@ -30,7 +30,7 @@
   -webkit-column-break-inside: avoid; /* Safari */
 }
 
-@media (max-width: 48rem) {
+@media (max-width: 54rem) {
   #caption-area {
     height: 32vh;
   }

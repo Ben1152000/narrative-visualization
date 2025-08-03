@@ -1,6 +1,6 @@
 // map.js
 
-function createMap({data, geographies, regionColors,
+function createMap({data, geographies,
   series = {year: "year", size: "size", color: "color"},
   labels = {year: "Year", size: "Size", color: "Color"},
   colorScale = d3.scaleSequential()
@@ -30,7 +30,7 @@ function createMap({data, geographies, regionColors,
 
   const r = d3.scaleSqrt() // square-root to make area proportional
     .domain([0, d3.max(data, d => +d.values[series.size])])
-    .range([1.5, 25]);
+    .range([1.5, 20]);
 
   const color = colorScale;
 
@@ -166,7 +166,9 @@ function createMap({data, geographies, regionColors,
       .attr("y1", "0%").attr("y2", "0%");
     
     // Compute t-to-color mapping from scale's domain
-    const [min, mid, max] = colorScale.domain();
+    const domain = colorScale.domain();
+    const min = domain[0];
+    const max = domain[domain.length - 1]
     const steps = 20;
 
     for (let i = 0; i <= steps; i++) {
@@ -184,7 +186,7 @@ function createMap({data, geographies, regionColors,
 
     const legendScale = d3.scaleLinear()
       .domain(color.domain())
-      .range([0, width / 5]);
+      .range([0, domain.length > 2 ? width / 5 : width]);
 
     const legendAxis = d3.axisBottom(legendScale)
       .ticks(5)

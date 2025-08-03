@@ -9,7 +9,7 @@ function createPopulationPyramid({data, title} = {}) {
 
   const y = d3.scaleBand()
     .domain(data.map(d => d.ages))
-    .range([height - margin.bottom, margin.top + 10])
+    .range([height - margin.bottom, margin.top])
     .padding(0.1);
   
   svg.append("g")
@@ -24,7 +24,7 @@ function createPopulationPyramid({data, title} = {}) {
     svg.append("text")
       .attr("text-anchor", "middle")
       .attr("x", (width + margin.left - margin.right) / 2)
-      .attr("y", margin.top - 8)
+      .attr("y", margin.top - 16)
       .attr("font-size", "16px")
       .attr("font-weight", "bold")
       .text(title);
@@ -49,7 +49,7 @@ function createPopulationPyramid({data, title} = {}) {
     .attr("transform", "rotate(-90)")
     .attr("x", -((height + margin.top - margin.bottom) / 2))
     .attr("y", margin.left - 48)
-    .text("Age cohort");
+    .text("Age range");
 
   const barLabel = svg.append("text")
     .attr("class", "bar-label")

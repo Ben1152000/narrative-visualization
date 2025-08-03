@@ -9,7 +9,7 @@ const caption = d3.select("#caption-area");
 const captionBody = d3.select("#caption-body");
 
 let width, height;
-const margin = { top: 48, bottom: 64, left: 64, right: 32 };
+const margin = { top: 64, bottom: 64, left: 64, right: 32 };
 
 class SceneManager {
   constructor(scenes = []) {

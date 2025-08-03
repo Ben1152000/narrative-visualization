@@ -112,12 +112,24 @@ with pd.option_context('display.max_rows', None, 'display.max_columns', None):
 
     # Create calculated fields.
     def create_calculated_series(wdi_data, series_code, series_name, values):
+        calculated = wdi_data[wdi_data["Series Code"] == "SP.POP.TOTL"].copy()
         series_names[series_code] = series_name
-        new_series = wdi_data[wdi_data["Series Code"] == "SP.POP.TOTL"].copy()
-        new_series["Series Code"] = series_code
-        new_series["Series Name"] = series_names[series_code]
-        new_series.iloc[:, 4:] = values
-        return pd.concat([wdi_data, new_series], ignore_index=True)
+        calculated["Series Code"] = series_code
+        calculated["Series Name"] = series_names[series_code]
+        calculated.iloc[:, 4:] = values
+        return pd.concat([wdi_data, calculated], ignore_index=True)
+
+    # Linearly interpolate missing values
+    def interpolate_series(wdi_data, series_code):
+        series_names["INTERP." + series_code] = series_names[series_code]
+        interpolated = wdi_data[wdi_data["Series Code"] == series_code].copy()
+        interpolated["Series Code"] = "INTERP." + series_code
+        interpolated.iloc[:, 4:] = (
+            interpolated.iloc[:, 4:]
+            .apply(pd.to_numeric, errors="coerce")
+            .interpolate(axis=1, limit=10, limit_area="inside")
+        )
+        return pd.concat([wdi_data, interpolated], ignore_index=True)
 
     wdi_data = create_calculated_series(wdi_data,
         "CALC.NCRT", 
@@ -138,34 +150,84 @@ with pd.option_context('display.max_rows', None, 'display.max_columns', None):
             .reset_index(drop=True) * 10
     )
 
+    wdi_data = interpolate_series(wdi_data, "NY.GDP.TOTL.RT.ZS")
+
     wdi_data = create_calculated_series(wdi_data,
-        "CALC.RAGDP", 
+        "CALC.RAGDP.PCAP", 
         "Resource-adjusted GDP per capita (constant 2015 USD)",
         wdi_data[wdi_data["Series Code"] == "NY.GDP.PCAP.KD"].iloc[:, 4:]
             .apply(pd.to_numeric, errors="coerce")
             .reset_index(drop=True)
-        * (1 - wdi_data[wdi_data["Series Code"] == "NY.GDP.TOTL.RT.ZS"].iloc[:, 4:]
+        * (1 - wdi_data[wdi_data["Series Code"] == "INTERP.NY.GDP.TOTL.RT.ZS"].iloc[:, 4:]
             .apply(pd.to_numeric, errors="coerce")
             .reset_index(drop=True) / 100)
     )
+
+    wdi_data = create_calculated_series(wdi_data,
+        "CALC.RAGDP.PCAP.PP", 
+        "Resource-adjusted GDP per capita, PPP",
+        wdi_data[wdi_data["Series Code"] == "NY.GDP.PCAP.PP.KD"].iloc[:, 4:]
+            .apply(pd.to_numeric, errors="coerce")
+            .reset_index(drop=True)
+        * (1 - wdi_data[wdi_data["Series Code"] == "INTERP.NY.GDP.TOTL.RT.ZS"].iloc[:, 4:]
+            .apply(pd.to_numeric, errors="coerce")
+            .reset_index(drop=True) / 100)
+    )
+
+    for series in [
+        'SP.DYN.CBRT.IN',     # Birth rate
+        'SP.DYN.CDRT.IN',     # Death rate
+        'CALC.NCRT',          # Natural change rate
+        'CALC.PGRT',          # Population growth rate
+        'SP.DYN.TFRT.IN',     # Fertility rate
+        'SP.POP.GROW',        # Population growth
+        'SP.POP.DPND',        # Age dependency ratio
+        'SP.POP.DPND.YG',     # Age dependency ratio (young)
+        'SP.POP.DPND.OL',     # Age dependency ratio (old)
+        'SP.DYN.LE00.IN',     # Life expectancy
+        'SP.DYN.IMRT.IN',     # Infant mortality rate
+        'SP.DYN.CONU.ZS',     # Contraceptive prevalence
+        'SE.PRM.NENR',        # Primary school enrollment
+        'SE.PRM.NENR.FE',     # Primary school enrollment (female)
+        'SE.ADT.LITR.FE.ZS',  # Literacy rate, female
+        'NY.GDP.PCAP.KD',     # GDP per capita
+        'NY.GDP.PCAP.PP.KD',  # GDP (PPP) per capita
+        'CALC.RAGDP.PCAP',    # Resource-adjusted GDP per capita
+        'CALC.RAGDP.PCAP.PP', # Resource-adjusted GDP per capita, PPP
+        'HD.HCI.OVRL',        # Human capital index
+    ]:
+        wdi_data = interpolate_series(wdi_data, series)
 
     countries = country_data[country_data["Type"] == "Country"]["Code"].tolist()
     generate_population_pyramid(wdi_data, countries).to_csv(f'data/charts/pyramids.csv')
 
     generate_scatterplot(wdi_data, countries, [
-        'SP.POP.TOTL', # Population
-        'SP.DYN.CBRT.IN', # Birth rate
-        'SP.DYN.CDRT.IN', # Death rate
-        'CALC.NCRT', # Natural change rate
-        'CALC.PGRT', # Population growth rate
-        'SP.DYN.TFRT.IN', # Fertility rate
+        'SP.POP.TOTL',               # 1. Population
+        'INTERP.SP.DYN.CBRT.IN',     # 2. Birth rate
+        'INTERP.SP.DYN.CDRT.IN',     # 3. Death rate
+        'INTERP.CALC.NCRT',          # 4. Natural change rate
+        'INTERP.CALC.PGRT',          # 5. Population growth rate
+        'INTERP.SP.DYN.TFRT.IN',     # 6. Fertility rate
     ]).to_csv(f'data/charts/populations.csv')
 
     generate_scatterplot(wdi_data, countries, [
-        'SP.POP.TOTL', # Population
-        'SP.DYN.TFRT.IN', # Fertility rate
-        'NY.GDP.PCAP.KD', # GDP per capita
-        'CALC.RAGDP', # Resource-adjusted GDP per capita
+        'SP.POP.TOTL',               # 1. Population
+        'INTERP.SP.POP.GROW',        # 2. Population growth
+        'INTERP.SP.POP.DPND',        # 3. Age dependency ratio
+        'INTERP.SP.POP.DPND.YG',     # 4. Age dependency ratio (young)
+        'INTERP.SP.POP.DPND.OL',     # 5. Age dependency ratio (old)
+        'INTERP.SP.DYN.TFRT.IN',     # 6. Fertility rate
+        'INTERP.SP.DYN.LE00.IN',     # 7. Life expectancy
+        'INTERP.SP.DYN.IMRT.IN',     # 8. Infant mortality rate
+        'INTERP.SP.DYN.CONU.ZS',     # 9. Contraceptive prevalence
+        'INTERP.SE.PRM.NENR',        # 10. Primary school enrollment
+        'INTERP.SE.PRM.NENR.FE',     # 11. Primary school enrollment (female)
+        'INTERP.SE.ADT.LITR.FE.ZS',  # 12. Literacy rate, female
+        'INTERP.NY.GDP.PCAP.KD',     # 13. GDP per capita
+        'INTERP.NY.GDP.PCAP.PP.KD',  # 14. GDP (PPP) per capita
+        'INTERP.CALC.RAGDP.PCAP',    # 15. Resource-adjusted GDP per capita
+        'INTERP.CALC.RAGDP.PCAP.PP', # 16. Resource-adjusted GDP per capita, PPP
+        'INTERP.HD.HCI.OVRL',        # 17. Human capital index
     ]).to_csv(f'data/charts/fertility.csv')
 
     pd.concat([

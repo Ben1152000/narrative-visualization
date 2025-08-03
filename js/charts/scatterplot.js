@@ -2,12 +2,14 @@
 
 function createScatterplot({data, title, regionColors,
   series = {year: "year", x: "x", y: "y", r: "r"},
+  labels = {x: series.x, y: series.y},
   domain = {
     x: [0, d3.max(data, d => d.values[series.x])], 
     y: [0, d3.max(data, d => d.values[series.y])],
   },
   logScale = { x: false, y: false },
   radiusScale = 1,
+  fitFunction = null,
 } = {}) {
   const x = (logScale.x ? d3.scaleLog() : d3.scaleLinear())
     .domain(domain.x).nice()
@@ -33,7 +35,7 @@ function createScatterplot({data, title, regionColors,
     svg.append("text")
       .attr("text-anchor", "middle")
       .attr("x", (width + margin.left - margin.right) / 2)
-      .attr("y", margin.top - 8)
+      .attr("y", margin.top - 16)
       .attr("font-size", "16px")
       .attr("font-weight", "bold")
       .text(title);
@@ -43,14 +45,14 @@ function createScatterplot({data, title, regionColors,
     .attr("text-anchor", "middle")
     .attr("x", (width + margin.left - margin.right) / 2)
     .attr("y", height - margin.bottom + 40)
-    .text(series.x);
+    .text(labels.x);
 
   svg.append("text")
     .attr("text-anchor", "middle")
     .attr("transform", "rotate(-90)")
     .attr("x", -((height + margin.top - margin.bottom) / 2))
     .attr("y", margin.left - 40)
-    .text(series.y);
+    .text(labels.y);
 
   const tooltips = {
     select: createTooltip(d => ({ 
@@ -135,6 +137,58 @@ function createScatterplot({data, title, regionColors,
       tooltips.select.update(hovered);
     });
   }
+
+  // function drawBestFitLine(data) {
+  //   const bestFit = findBestFitLine(data.map(d => ({
+  //     x: d.values[series.x],
+  //     y: (logScale.y ? Math.log : y => y)(d.values[series.y]),
+  //   })))
+
+  //   const line = domain.x.map(xVal => ({
+  //     x: x(xVal),
+  //     y: y((logScale.y ? Math.exp : y => y)(bestFit(xVal)))}
+  //   ));
+    
+  //   svg.selectAll(".best-fit-line").remove();
+  //   svg.append("line")
+  //     .attr("class", "best-fit-line")
+  //     .attr("x1", line[0].x)
+  //     .attr("y1", line[0].y)
+  //     .attr("x2", line[1].x)
+  //     .attr("y2", line[1].y)
+  //     .attr("stroke", "#666")
+  //     .attr("stroke-width", 1.5)
+  //     .attr("stroke-dasharray", "4,2");
+  // }
+
+  function drawBestFitLine(data) {
+    const points = data.map(d => ({
+      x: d.values[series.x],
+      y: (logScale.y ? Math.log : y => y)(d.values[series.y]),
+    }));
+
+    const bestFit = fitFunction(points);
+
+    const line = d3.line()
+      .x(d => x(d.x))
+      .y(d => y((logScale.y ? Math.exp : y => y)(bestFit(d.x))));
+
+    const lineData = d3.range(domain.x[0], domain.x[1], 0.1)
+      .map(x => ({x: x}))
+      .filter(d => Number.isFinite(bestFit(d.x)) && bestFit(d.x) > 0);
+
+    svg.selectAll(".best-fit").remove();
+    svg.append("path")
+      .attr("class", "best-fit")
+      .datum(lineData)
+      .attr("fill", "none")
+      .attr("stroke", "#666")
+      .attr("stroke-width", 1.5)
+      .attr("stroke-dasharray", "4,2")
+      .attr("d", line);
+  }
+
+  if (fitFunction) drawBestFitLine(data);
 
   return (year) => drawPoints(data.filter(d => d.values[series.year] === year));
 }

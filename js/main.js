@@ -75,7 +75,6 @@ Notice that across most nations, fertility starts high and decreases over time. 
       series: {year: series[0], size: series[1], color: series[6]},
       labels: {year: "Year", size: "Population", color: "Fertility Rate"},
       colorScale: fertilityColor,
-      regionColors: datasets.regionColors
     });
     const stopScene = createYearSlider(drawMap, 1960, 2023);
     return stopScene;
@@ -83,7 +82,7 @@ Notice that across most nations, fertility starts high and decreases over time. 
 })
 .addScene({ // Birth and Death Rates Over Time
   caption: `
-Let's look at a specific country and observe how its birth and death rates evolve over time. Countries typically progress through four stages of demographic transition:
+Let's look at Nepal, a typical developing nation, and observe how its birth and death rates evolve over time. Countries typically progress through four stages of demographic transition:
 
 <!-- -->
 
@@ -104,25 +103,34 @@ Let's look at a specific country and observe how its birth and death rates evolv
   render: (datasets) => {
     const series = datasets.populationData.series;
     createLineChart({
-      title: "Oman: Birth rate, Death rate, and Natural change",
-      data: datasets.populationData.data.filter(d => d.code === "OMN"),
+      title: "Nepal: Birth rate, Death rate, and Natural change",
+      data: datasets.populationData.data.filter(d => d.code === "NPL"),
       series: {x: series[0], ys: [series[2], series[3], series[4]]},
       labels: {x: series[0], ys: ["Birth rate", "Death rate", "Natural change"], y: "Rate (per 1,000 people)"},
       colors: ["tomato", "steelblue", "goldenrod"],
+      domain: {x: [1960, 2023], y: [0, 50]},
+      annotations: [
+        { x: 1960, label: "Stage 1" },
+        { x: 1970, label: "Stage 2: Declining Death Rate" },
+        { x: 1995, label: "Stage 3: Declining Birth Rate" },
+        { x: 2020, label: "Stage 4" },
+      ]
     });
   }
 })
 .addScene({ // Age Structure and Growth
   caption: `
-### USA Population Pyramid
+### The Population Pyramid
 
 <div class="columns">
 
-A country’s growth rate is influenced heavily by the structure of its population.
+To understand each of the stages of demographic transition, we first need to examine how a population is structured by age and sex.
 
-In a **population pyramid**, the population is divided by age and sex. Younger populations with wide bases suggest high growth, while older populations with narrow bases suggest low or negative growth.
+A **population pyramid** is a special type of bar chart that shows the number of males (on the left) and females (on the right) in each age group. Younger age groups appear at the bottom, and older ones at the top, so the shape of the pyramid reflects the dynamics of population growth.
 
-Watch how cohorts age over time—see the bars "drift" upwards as people grow older.
+Wider bases indicate high birth rates and a growing population. Narrower bases suggest lower fertility and slower growth.
+
+*Use the slider to watch how the shape shifts over time as each generation ages and moves upward.*
 
 </div>
 `,
@@ -130,7 +138,7 @@ Watch how cohorts age over time—see the bars "drift" upwards as people grow ol
   render: (datasets) => {
     const drawPopulationPyramid = createPopulationPyramid({
       data: datasets.pyramidData.filter(d => d.code === "USA"),
-      title: "USA Population Pyramid",
+      title: "United States Population Pyramid",
     });
     const stopScene = createYearSlider(drawPopulationPyramid, 1960, 2023);
     return stopScene;
@@ -138,17 +146,15 @@ Watch how cohorts age over time—see the bars "drift" upwards as people grow ol
 })
 .addScene({ // Comparing Pyramids: Nigeria
   caption: `
-### Nigeria Population Pyramid
-
 <div class="columns">
 
-Compare Nigeria’s population pyramid with that of the U.S.
+Let's now look at **Nigeria**, a country in the early stages of demographic transition.
 
-Nigeria has one of the youngest populations in the world. The broad base of the pyramid shows that a large share of the population is under age 15.
+Nigeria has one of the youngest populations in the world. The broad base of the pyramid indicates high birth rates and a large share of the population under age 15.
 
 This structure leads to rapid population growth, as each generation is larger than the one before.
 
-High fertility rates and improvements in child survival mean Nigeria’s population will likely double in the coming decades.
+High fertility rates and continued improvements in child survival mean Nigeria's population will likely increase by a factor of 1.5x to 2x in coming decades, although fertility will continue to decline towards replacement level.
 
 </div>
 `,
@@ -164,17 +170,15 @@ High fertility rates and improvements in child survival mean Nigeria’s populat
 })
 .addScene({ // Comparing Pyramids: Japan
   caption: `
-### Japan Population Pyramid
-
 <div class="columns">
 
-On the opposite end of the spectrum are countries like Japan.
+In contrast, **Japan** represents the later stages of demographic transition.
 
-Japan has one of the oldest populations in the world. The pyramid is narrow at the bottom and wide at the top—meaning fewer young people and many elderly.
+Japan has one of the oldest populations in the world. The pyramid is narrow at the bottom and wide at the top, meaning fewer young people and an increasing proportion of elderly.
 
 This structure reflects decades of low fertility and high life expectancy.
 
-As the population shrinks and ages, challenges emerge: a shrinking workforce, rising healthcare costs, and fewer young people to support the old.
+As older generations age and younger ones continue to shrink, population growth slows and eventually begins to decline.
 
 </div>
 `,
@@ -188,17 +192,19 @@ As the population shrinks and ages, challenges emerge: a shrinking workforce, ri
     return stopScene;
   },
 })
-.addScene({ // Cross-Country Comparison
+.addScene({ // What Drives Demographic Change?
   caption: `
-### Global Patterns in Demographic Transition
+### What Drives Demographic Change?
 
 <div class="columns">
 
-Each point is a country.
+Each circle represents a country in a given year. The size of the circle reflects population, and the color shows the country's geographic region.
 
-Notice how most countries follow a downward curve over time—from the upper-left (high birth/death) to the lower-right (low birth/death).
+Countries tend to follow a path from high birth and death rates at the top-left, low rates at the bottom-right.
 
-Some countries transition earlier or faster—why?
+This trend illustrates the demographic transition in action. The path and pace vary: some countries move quickly, others remain stuck in earlier stages.
+
+The duration and timing of the transition is determined by a number of factors, including income, health, education, and culture, which we will examine in the next few charts.
 
 </div>
 `,
@@ -211,25 +217,21 @@ Some countries transition earlier or faster—why?
       regionColors: datasets.regionColors,
       series: {year: series[0], r: series[1], x: series[2], y: series[3]},
       domain: {x: [0, 60], y: [0, 45]},
+      fitFunction: logExpFit,
     });
     const stopScene = createYearSlider(drawScatterplot, 1960, 2023);
     return stopScene;
   }
 })
-.addScene({ // What Influences the Transition?
+.addScene({
   caption: `
-### What Drives Demographic Change?
-
 <div class="columns">
 
-A variety of factors shape demographic transitions:
+As **GDP (Gross Domestic Product) per capita** increases, fertility rates tend to decrease.
 
-- **Income**: As GDP per capita rises, birth rates tend to fall.
-- **Health**: Improved healthcare lowers death rates.
-- **Education**: Especially female education correlates with smaller families.
-- **Urbanization** and **family planning access** also play key roles.
+Richer countries often have better access to education, healthcare, and family planning. Families also tend to have fewer children when child survival is no longer a concern.
 
-But income alone isn’t destiny—policies and culture matter too.
+However, the relationship isn't perfect. Some countries are far above the trendline, mostly oil and resource-rich nations where birth rates are less affected by jumps in income. Alternately, countries experiencing war or natural disasters may fall below the line since both birth rate and income are negatively impacted.
 
 </div>
 `,
@@ -240,9 +242,125 @@ But income alone isn’t destiny—policies and culture matter too.
       title: "Fertility rate vs GDP per capita",
       data: datasets.fertilityData.data,
       regionColors: datasets.regionColors, 
-      series: {year: series[0], r: series[1], x: series[2], y: series[3]},
+      series: {year: series[0], r: series[1], x: series[6], y: series[13]},
       domain: {x: [0, 9], y: [100, 200000]},
       logScale: {x: false, y: true},
+      fitFunction: linearFit,
+    });
+    const stopScene = createYearSlider(drawScatterplot, 1960, 2023);
+    return stopScene;
+  }
+})
+.addScene({
+  caption:`
+<div class="columns">
+
+In countries with high **infant mortality**, families often have more children to ensure that some survive.
+
+As healthcare improves and child survival increases, families naturally begin to have fewer children. 
+
+This link between health and fertility highlights the importance of investing in early-life care in developing nations.
+
+</div>
+`,
+  controls: true,
+  render: (datasets) => {
+    const series = datasets.fertilityData.series;
+    const drawScatterplot = createScatterplot({
+      title: "Fertility vs Infant mortality",
+      data: datasets.fertilityData.data,
+      regionColors: datasets.regionColors,
+      series: {year: series[0], r: series[1], x: series[6], y: series[8]},
+      domain: {x: [0, 9], y: [0, 250]},
+      fitFunction: linearFit,
+    });
+    const stopScene = createYearSlider(drawScatterplot, 1960, 2023);
+    return stopScene;
+  }
+})
+.addScene({
+  caption:`
+<div class="columns">
+
+Higher **female literacy** is strongly associated with lower fertility.
+
+When girls stay in school longer, they tend to marry later, earn more, and have fewer children.
+
+Ensuring access to education for people of both sexes is one of the most effective ways to shape long-term demographic outcomes.
+
+</div>
+`,
+  controls: true,
+  render: (datasets) => {
+    const series = datasets.fertilityData.series;
+    const drawScatterplot = createScatterplot({
+      title: "Fertility vs Female literacy",
+      data: datasets.fertilityData.data,
+      regionColors: datasets.regionColors,
+      series: {year: series[0], r: series[1], x: series[6], y: series[12]},
+      // domain: {x: [0, 9], y: [0, 250]},
+      fitFunction: linearFit,
+    });
+    const stopScene = createYearSlider(drawScatterplot, 1980, 2020);
+    return stopScene;
+  }
+})
+.addScene({
+  caption:`
+<div class="columns">
+
+Access to **contraceptives** allows families to control both when and how many chilren they have.
+
+Where contraceptive access is limited, fertility rates tend to remain high.
+
+The cause/effect relationship between these factors is less clear, since access to and prevalence of contraception is also dependent on cultural and economic factors, both of which can also influence fertility rate.
+
+Expanding access to reproductive health services is key to enabling a helthier and more financially stable population.
+
+</div>
+`,
+  controls: true,
+  render: (datasets) => {
+    const series = datasets.fertilityData.series;
+    const drawScatterplot = createScatterplot({
+      title: "Fertility vs Contraceptive access",
+      labels: {x: series.x, y: "Contraceptive prevalence (% of married women)"},
+      data: datasets.fertilityData.data,
+      regionColors: datasets.regionColors,
+      series: {year: series[0], r: series[1], x: series[6], y: series[9]},
+      domain: {x: [0, 9], y: [0, 100]},
+      fitFunction: linearFit,
+    });
+    const stopScene = createYearSlider(drawScatterplot, 1980, 2020);
+    return stopScene;
+  }
+})
+.addScene({
+  caption:`
+### The Demographic Dividend
+
+<div class="columns">
+
+The **age dependency ratio** measures the ratio of dependents (youth and elderly) to the working age population.
+
+When fertility rates decline, the number of young dependents falls. But since the elderly population hasn't grown yet, the total dependency ratio also drops.
+
+This creates a **demographic dividend**, a window where countries have a large working-age population and relatively few dependents.
+
+This age structure can unlock rapid economic growth if there are jobs, education, and infrastructure to support it.
+
+</div>
+`,
+  controls: true,
+  render: (datasets) => {
+    const series = datasets.fertilityData.series;
+    const drawScatterplot = createScatterplot({
+      title: "Age Dependency Ratio",
+      data: datasets.fertilityData.data,
+      regionColors: datasets.regionColors,
+      series: {year: series[0], r: series[1], x: series[4], y: series[5]},
+      domain: {x: [0, 120], y: [0, 50]},
+      fitFunction: inverseFit,
     });
     const stopScene = createYearSlider(drawScatterplot, 1960, 2023);
     return stopScene;
@@ -250,23 +368,36 @@ But income alone isn’t destiny—policies and culture matter too.
 })
 .addScene({ // Predicting the Future
   caption: `
-### What Lies Ahead?
+### A Global Opportunity
 
 <div class="columns">
 
-The world population is still growing—but the rate is slowing.
+However, the demographic dividend is not permanent. As life expectancy rises and fertility falls further, populations begin to age. The number of elderly dependents grows, eventually pushing the dependency ratio back up.
 
-Many countries are approaching zero or even negative growth.
+Some countries are already entering this phase. Others are just beginning to experience the dividend.
 
-What will the global population look like in 2100?
+This map shows how dependency ratios have evolved over time, and how the timing of this transition varies around the world. 
 
-- Which countries will grow?
-- Which will shrink?
-- How will aging populations impact society?
+For countries currently undergoing the transition, a low dependency ratio presents an incredible opportunity to boost incomes, and consequently, quality of life for its inhabitants. The choices countries make now will shape their future.
 
 </div>
 `,
-  render: () => {},
+  controls: true,
+  render: (datasets) => {
+    const series = datasets.fertilityData.series;
+    const colorScale = d3.scaleSequential()
+      .domain([20, 100])  // same domain
+      .interpolator(t => d3.interpolateViridis(1 - t));
+    const drawMap = createMap({
+      data: datasets.fertilityData.data, 
+      geographies: datasets.geographies, 
+      series: {year: series[0], size: series[1], color: series[3]},
+      labels: {year: "Year", size: "Population", color: "Dependency Ratio"},
+      colorScale: colorScale,
+    });
+    const stopScene = createYearSlider(drawMap, 1960, 2023);
+    return stopScene;
+  }
 });
 
 
