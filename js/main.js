@@ -324,7 +324,7 @@ Expanding access to reproductive health services is key to enabling a helthier a
     const series = datasets.fertilityData.series;
     const drawScatterplot = createScatterplot({
       title: "Fertility vs Contraceptive access",
-      labels: {x: series.x, y: "Contraceptive prevalence (% of married women)"},
+      labels: {x: "Fertility rate, total (births per woman)", y: "Contraceptive prevalence (% of married women)"},
       data: datasets.fertilityData.data,
       regionColors: datasets.regionColors,
       series: {year: series[0], r: series[1], x: series[6], y: series[9]},
